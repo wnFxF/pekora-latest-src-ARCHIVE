@@ -168,7 +168,7 @@
     if (!d) throw new ApiError(0, "Unknown API method: " + name, null, "config");
     var m = d.m || "GET";
     if (C.DEMO) return demoCall(name, m, o);
-    var p = d.p || (C.USE_STUB && STUB[name] ? C.ENDPOINTS[STUB[name]] : "");
+    var p = d.p || (typeof d.path === "function" ? "/" : (C.USE_STUB && STUB[name] ? C.ENDPOINTS[STUB[name]] : ""));
     if (!p) throw new ApiError(501, "Not connected yet: " + name + " (edit js/api/" + name.split(".")[0] + ".js)", null, "unconnected");
     var base = baseFor(d); if (!base && !/^https?:/.test(p)) throw new ApiError(0, "API_BASE is not configured (js/config.js).", null, "config");
     var path = (typeof d.path === "function" ? d.path(o) : p).replace(/\{(\w+)\}/g, function (_, k) { if (!o.params || o.params[k] == null) throw new ApiError(0, "Missing parameter: " + k, null, "config"); return encodeURIComponent(o.params[k]); });
