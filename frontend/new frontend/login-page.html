@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Project Kandi - Log In</title>
+<meta name="description" content="Project Kandi. Powering Nostalgia.">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
+<link rel="apple-touch-icon" href="/assets/favicon-192.png">
+<meta property="og:type" content="website"><meta property="og:title" content="Project Kandi"><meta property="og:description" content="Project Kandi. Powering Nostalgia."><meta property="og:image" content="/assets/og-image.jpg"><meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e0509c;--card:#fff8fb;--ink:#1d1d1f;--muted:#7d6f77;--field:#fff;--line:#e5d3dc;--btn:#b8307e;--btn2:#9d2569;
+box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--card:#2b1d26;--ink:#f6edf2;--muted:#b5a3ad;--field:#3a2933;--line:#4d3a45}}
+:root[data-theme="dark"]{--card:#2b1d26;--ink:#f6edf2;--muted:#b5a3ad;--field:#3a2933;--line:#4d3a45}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{min-height:100%;margin:0}
+body{background:var(--bg) url("/assets/pattern.png") 0 0/200px 200px repeat;font:16px/1.4 Nunito,"Segoe UI",Arial,sans-serif;color:var(--ink);-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 28% 50%,rgba(255,255,255,.18),rgba(255,255,255,0) 62%);pointer-events:none}
+.stage{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:calc(24px + env(safe-area-inset-top,0px)) 18px calc(24px + env(safe-area-inset-bottom,0px))}
+.brand img{display:block;width:min(86vw,420px);height:auto;filter:drop-shadow(0 6px 14px rgba(90,10,60,.35))}
+.card{width:100%;max-width:480px;background:var(--card);border-radius:8px;padding:28px 22px 24px;box-shadow:0 14px 44px rgba(90,10,60,.38)}
+.card h1{margin:0 0 18px;text-align:center;font-size:25px;font-weight:800;letter-spacing:.6px}
+form{display:flex;flex-direction:column;gap:12px}
+input{width:100%;height:50px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);padding:0 16px;font:inherit;font-size:17px}
+input::placeholder{color:var(--muted)}input:focus{outline:2px solid #ff6bb5;outline-offset:0;border-color:#ff6bb5}
+.primary{height:52px;border:0;border-radius:6px;background:var(--btn);color:#fff;font:800 18px Nunito,Arial,sans-serif;cursor:pointer}
+.primary:hover{background:var(--btn2)}.primary[disabled]{opacity:.65;cursor:default}
+.legal,.swap{margin:2px 0 0;text-align:center;font-size:14px;color:var(--muted)}.swap{font-size:15px}
+a{color:#d6338a;font-weight:700;text-decoration:none}a:hover{text-decoration:underline}
+.alert{margin:0 0 12px;padding:10px 12px;border-radius:6px;background:#ffe9ec;border:1px solid #f3a6b1;color:#a1213a;font-size:15px}.alert.ok{background:#e6f7ee;border-color:#9bd9b6;color:#17703e}
+#kDemo{position:fixed;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9999;background:rgba(60,10,40,.8);color:#fff;font:700 12px Nunito,Arial,sans-serif;padding:5px 12px;border-radius:14px;display:flex;gap:10px;align-items:center}
+#kDemo b{color:#ffa3d3;letter-spacing:.5px}#kDemo a{color:#fff;text-decoration:underline;font-weight:700}
+@media (min-width:900px){
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(400px,520px);gap:clamp(30px,6vw,100px);padding:clamp(30px,5vw,80px);justify-content:center;align-content:center;max-width:1500px;margin:0 auto}
+.brand{justify-self:center}.brand img{width:min(100%,640px)}.card{max-width:none;padding:38px 40px 32px}.card h1{font-size:29px;margin-bottom:22px}}
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="brand"><img src="/assets/logo.png" alt="Project Kandi"></div>
+  <section class="card">
+    <h1 id="title">LOG IN</h1>
+    <div class="alert" id="alert" role="alert" hidden></div>
+    <form id="fSignup" novalidate autocomplete="off" hidden>
+<input id="su" type="text" placeholder="Username" autocomplete="username" maxlength="20">
+      <input id="sp" type="password" placeholder="Password" autocomplete="new-password" maxlength="64">
+      <button class="primary" type="submit" id="btnSignup">Sign Up</button>
+      <p class="legal">By signing up you agree to our <a href="/app/terms" id="lTerms">Terms</a> and <a href="/app/privacy" id="lPriv">Privacy Policy</a>.</p>
+      <p class="swap">Already have an account? <a href="/login">Log In</a></p>
+    </form>
+    <form id="fLogin" novalidate>
+      <input id="lu" type="text" placeholder="Username" autocomplete="username" maxlength="20">
+      <input id="lp" type="password" placeholder="Password" autocomplete="current-password" maxlength="64">
+      <input id="lc" type="text" placeholder="2FA code (if enabled)" autocomplete="one-time-code" inputmode="numeric">
+      <button class="primary" type="submit" id="btnLogin">Log In</button>
+      <p class="swap">Don&rsquo;t have an account? <a href="/signup">Sign Up</a></p>
+    </form>
+  </section>
+</main>
+<script src="/frontstate.js"></script>
+<script src="/js/config.js"></script>
+<script src="/js/maintenance.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/api/auth.js"></script>
+<script>
+(function () {
+  var C = window.KANDI_CONFIG, A = window.KandiAPI;
+  var $ = function (i) { return document.getElementById(i); };
+  var APP = C.APP_URL || "app.html", ABS = /^https?:/.test(APP);
+  function goApp(h) {
+    var ret = ""; try { ret = sessionStorage.getItem("kandi_return") || ""; sessionStorage.removeItem("kandi_return"); } catch (e) {}
+    if (ret === "creator") { location.href = C.CREATOR_URL || "/creator"; return; }
+    if (!/^[\w\-\/]+$/.test(ret)) ret = "";
+    var r = ret || h || "home", u = APP + (r === "home" ? "" : "/" + r);
+    if (ABS) window.open(u, "_blank", "noopener"); else location.href = u; }
+  function say(msg, ok) { var a = $("alert"); a.textContent = msg || ""; a.hidden = !msg; a.className = "alert" + (ok ? " ok" : ""); }
+  function fail(e) {
+    var f = e.fields && Object.keys(e.fields).map(function (k) { return e.fields[k]; }).join(" ");
+    say(f || e.message || "Something went wrong.");
+  }
+  // /login = Log In, qualquer outro caminho (/, /signup) = Sign Up. Links antigos (#login) são convertidos.
+  if (location.hash === "#login") { try { history.replaceState(null, "", "/login"); } catch (e) {} }
+  function view() {
+    var login = /^\/login\/?$/.test(location.pathname);
+    $("fSignup").hidden = login; $("fLogin").hidden = !login;
+    $("title").textContent = login ? "LOG IN" : "SIGN UP NOW"; document.title = "Project Kandi - " + (login ? "Log In" : "Sign Up");
+  }
+
+  $("fSignup").onsubmit = function (e) {
+    e.preventDefault();
+    var u = $("su").value.trim(), p = $("sp").value;
+    if (!C.DEMO) {
+      var m = !/^[A-Za-z0-9_]{3,20}$/.test(u) ? "Username must be 3-20 letters, numbers or underscores."
+        : p.length < 6 ? "Password must be at least 6 characters." : "";
+      if (m) { say(m); return; }
+    }
+    say(""); var b = $("btnSignup"); b.disabled = true;
+    A.signup({ username: u, password: p })
+      .then(function () { goApp("home"); }).catch(fail).then(function () { b.disabled = false; });
+  };
+  $("fLogin").onsubmit = function (e) {
+    e.preventDefault();
+    var u = $("lu").value.trim(), p = $("lp").value;
+    if (!C.DEMO && (!u || !p)) { say("Enter your username and password."); return; }
+    say(""); var b = $("btnLogin"); b.disabled = true;
+    A.login({ username: u, password: p, code: $("lc").value.trim() })
+      .then(function () { goApp("home"); }).catch(fail).then(function () { b.disabled = false; });
+  };
+
+  var q = new URLSearchParams(location.search);
+  if (q.has("loginmsg") || q.has("twofactor") || q.has("twoStepRequired")) { if (!/^\/login/.test(location.pathname)) { location.replace("/login" + location.search); return; } if (q.has("loginmsg")) say(q.get("loginmsg")); if (!q.has("loginmsg")) { $("lc").hidden = false; say("Please enter your 2FA verification code."); } }
+  view();
+  if (window.KandiMaintenance) window.KandiMaintenance.start();
+
+  if (!C.DEMO && A.configIssues().concat(C.USE_STUB ? ["local test API"] : []).length) {
+    var pw = document.createElement("div"); pw.id = "kDemo"; pw.innerHTML = C.USE_STUB ? "<b>LOCAL TEST API</b> not the live backend" : "<b>INTEGRATION PENDING</b> " + A.configIssues().join("; "); document.body.appendChild(pw);
+  }
+  if (C.DEMO) {
+    var pill = document.createElement("div"), T = ABS ? ' target="_blank" rel="noopener"' : "";
+    pill.id = "kDemo";
+    pill.innerHTML = '<b>DEMO MODE</b><a href="' + APP + '"' + T + '>Home</a><a href="' + APP + '/catalog"' + T + '>Catalog</a>';
+    document.body.appendChild(pill);
+  }
+})();
+</script>
+</body>
+</html>
