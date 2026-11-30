@@ -2,7 +2,6 @@
 (function () {
   var E = KandiAPI.E;
   KandiAPI.define("auth", {
-    config: E("GET", { p: "/kandi/session/config", auth: false, csrf: false }),
     login: E("POST", { p: "/kandi/session/login", auth: false }),
     logout: E("POST", { p: "/kandi/session/logout" }),
     me: E("GET", { p: "/kandi/session/me" }),
