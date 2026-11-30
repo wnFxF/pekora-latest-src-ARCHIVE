@@ -24,19 +24,12 @@ public sealed class KandiCredentialsRequest
     public string password { get; set; } = "";
 
     public string? code { get; set; }
-    public string? captchaToken { get; set; }
 }
 
 [ApiController]
 [Route("/apisite/kandi/session")]
 public sealed class KandiSessionController : ControllerBase
 {
-    [HttpGet("config")]
-    public IActionResult GetPublicConfig()
-    {
-        return Ok(new { siteKey = Roblox.Configuration.HCaptchaPublicKey });
-    }
-
     [HttpGet("me")]
     public IActionResult GetCurrentUser()
     {
