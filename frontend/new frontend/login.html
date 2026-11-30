@@ -105,7 +105,6 @@ a{color:#d6338a;font-weight:700;text-decoration:none}a:hover{text-decoration:und
     e.preventDefault();
     var u = $("lu").value.trim(), p = $("lp").value;
     if (!C.DEMO && (!u || !p)) { say("Enter your username and password."); return; }
-    if (!C.DEMO && !captchaToken) { say("Complete the security check first."); return; }
     say(""); var b = $("btnLogin"); b.disabled = true;
     A.login({ username: u, password: p, code: $("lc").value.trim() })
       .then(function () { goApp("home"); }).catch(fail).then(function () { b.disabled = false; });
