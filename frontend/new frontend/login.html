@@ -24,7 +24,6 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellips
 .card{width:100%;max-width:480px;background:var(--card);border-radius:8px;padding:28px 22px 24px;box-shadow:0 14px 44px rgba(90,10,60,.38)}
 .card h1{margin:0 0 18px;text-align:center;font-size:25px;font-weight:800;letter-spacing:.6px}
 form{display:flex;flex-direction:column;gap:12px}
-.captcha-widget{display:flex;justify-content:center;margin:0 0 14px;min-height:65px}
 input{width:100%;height:50px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);padding:0 16px;font:inherit;font-size:17px}
 input::placeholder{color:var(--muted)}input:focus{outline:2px solid #ff6bb5;outline-offset:0;border-color:#ff6bb5}
 .primary{height:52px;border:0;border-radius:6px;background:var(--btn);color:#fff;font:800 18px Nunito,Arial,sans-serif;cursor:pointer}
@@ -45,7 +44,6 @@ a{color:#d6338a;font-weight:700;text-decoration:none}a:hover{text-decoration:und
   <section class="card">
     <h1 id="title">SIGN UP NOW</h1>
     <div class="alert" id="alert" role="alert" hidden></div>
-    <div id="captcha" class="captcha-widget" aria-label="Security verification"></div>
     <form id="fSignup" novalidate autocomplete="off">
 <input id="su" type="text" placeholder="Username" autocomplete="username" maxlength="20">
       <input id="sp" type="password" placeholder="Password" autocomplete="new-password" maxlength="64">
@@ -67,28 +65,11 @@ a{color:#d6338a;font-weight:700;text-decoration:none}a:hover{text-decoration:und
 <script src="/js/maintenance.js"></script>
 <script src="/js/api.js"></script>
 <script src="/js/api/auth.js"></script>
-<script src="https://js.hcaptcha.com/1/api.js?render=explicit" defer></script>
 <script>
 (function () {
   var C = window.KANDI_CONFIG, A = window.KandiAPI;
   var $ = function (i) { return document.getElementById(i); };
   var APP = C.APP_URL || "app.html", ABS = /^https?:/.test(APP);
-  var captchaToken = null, captchaWidget = null;
-  function resetCaptcha() {
-    captchaToken = null;
-    if (window.hcaptcha && captchaWidget !== null) window.hcaptcha.reset(captchaWidget);
-  }
-  function initCaptcha() {
-    if (C.DEMO) return;
-    A.call("auth.config").then(function (d) {
-      if (!d || !d.siteKey || !window.hcaptcha) { say("Security verification is not configured."); return; }
-      captchaWidget = window.hcaptcha.render("#captcha", {
-        sitekey: d.siteKey,
-        callback: function (token) { captchaToken = token; },
-        "expired-callback": function () { captchaToken = null; }
-      });
-    }).catch(fail);
-  }
   function goApp(h) {
     var ret = ""; try { ret = sessionStorage.getItem("kandi_return") || ""; sessionStorage.removeItem("kandi_return"); } catch (e) {}
     if (ret === "creator") { location.href = C.CREATOR_URL || "/creator"; return; }
@@ -116,10 +97,9 @@ a{color:#d6338a;font-weight:700;text-decoration:none}a:hover{text-decoration:und
         : p.length < 6 ? "Password must be at least 6 characters." : "";
       if (m) { say(m); return; }
     }
-    if (!C.DEMO && !captchaToken) { say("Complete the security check first."); return; }
     say(""); var b = $("btnSignup"); b.disabled = true;
-    A.signup({ username: u, password: p, captchaToken: captchaToken })
-      .then(function () { goApp("home"); }).catch(function (err) { resetCaptcha(); fail(err); }).then(function () { b.disabled = false; });
+    A.signup({ username: u, password: p })
+      .then(function () { goApp("home"); }).catch(fail).then(function () { b.disabled = false; });
   };
   $("fLogin").onsubmit = function (e) {
     e.preventDefault();
@@ -127,14 +107,13 @@ a{color:#d6338a;font-weight:700;text-decoration:none}a:hover{text-decoration:und
     if (!C.DEMO && (!u || !p)) { say("Enter your username and password."); return; }
     if (!C.DEMO && !captchaToken) { say("Complete the security check first."); return; }
     say(""); var b = $("btnLogin"); b.disabled = true;
-    A.login({ username: u, password: p, code: $("lc").value.trim(), captchaToken: captchaToken })
-      .then(function () { goApp("home"); }).catch(function (err) { resetCaptcha(); fail(err); }).then(function () { b.disabled = false; });
+    A.login({ username: u, password: p, code: $("lc").value.trim() })
+      .then(function () { goApp("home"); }).catch(fail).then(function () { b.disabled = false; });
   };
 
   var q = new URLSearchParams(location.search);
   if (q.has("loginmsg") || q.has("twofactor") || q.has("twoStepRequired")) { if (!/^\/login/.test(location.pathname)) { location.replace("/login" + location.search); return; } if (q.has("loginmsg")) say(q.get("loginmsg")); if (!q.has("loginmsg")) { $("lc").hidden = false; say("Please enter your 2FA verification code."); } }
   view();
-  window.addEventListener("load", initCaptcha);
   if (window.KandiMaintenance) window.KandiMaintenance.start();
 
   if (!C.DEMO && A.configIssues().concat(C.USE_STUB ? ["local test API"] : []).length) {
