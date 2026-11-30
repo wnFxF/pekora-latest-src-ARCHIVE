@@ -1,4 +1,4 @@
-// Project Kandi economy APIs mapped only to existing Roblox.Website Economy endpoints.
+// Project Kandi economy APIs. Only the backend's actual balance and group-currency routes are enabled here.
 (function () {
   var E = KandiAPI.E;
   KandiAPI.define("economy", {
@@ -11,6 +11,6 @@
     tixSummary: E("GET"),
     tixTransactions: E("GET"),
     tixRate: E("GET"),
-    transactions: E("GET", { p: "/economy/v1/users/{id}/revenue/summary/{timePeriod}" })
+    transactions: E("GET")
   });
 })();
