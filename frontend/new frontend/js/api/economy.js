@@ -1,20 +1,16 @@
-// API "economy" - STATUS: NÃO CONECTADA. Preencha p (caminho), svc (serviço), m (método) e adapt depois de ler o controller do backend.
-// E(método) cria { m, p: "", svc: "default", auth: true, csrf: true, adapt: null }.
-//  - p: caminho, com {id}/{rowId}/... vindos de params. Vazio = a UI mostra "Not connected yet" (nunca falha em silêncio).
-//  - adapt(resposta, opções): converte a resposta do backend para o formato que a UI espera (ver BACKEND_INTEGRATION.md).
-//  - o método (m) abaixo é um palpite inicial: confirme no backend.
+// Project Kandi economy APIs mapped only to existing Roblox.Website Economy endpoints.
 (function () {
   var E = KandiAPI.E;
   KandiAPI.define("economy", {
-  balance: E("GET"),
-  cancelListing: E("DELETE"),
-  exchangeRobux: E("POST"),
-  exchangeTix: E("POST"),
-  groupFunds: E("GET"),
-  resellerListings: E("GET"),
-  tixSummary: E("GET"),          // resumo do Tix (ganhos, gastos, saldo)
-  tixTransactions: E("GET"),     // o que foi gasto/ganho com Tix (query: type=spent|earned|exchanged)
-  tixRate: E("GET"),             // taxa atual de troca Tix <-> Robux
-  transactions: E("GET")
+    balance: E("GET", { p: "/economy/v1/users/{id}/currency" }),
+    cancelListing: E("DELETE"),
+    exchangeRobux: E("POST"),
+    exchangeTix: E("POST"),
+    groupFunds: E("GET", { p: "/economy/v1/groups/{id}/currency" }),
+    resellerListings: E("GET", { p: "/economy/v1/assets/{id}/resellers" }),
+    tixSummary: E("GET"),
+    tixTransactions: E("GET"),
+    tixRate: E("GET"),
+    transactions: E("GET", { p: "/economy/v1/users/{id}/revenue/summary/{timePeriod}" })
   });
 })();
