@@ -1,0 +1,28 @@
+# Project Kandi - caminhos limpos (Netlify). A ordem importa: a primeira regra que casa vale.
+# Páginas (rewrite 200 = a URL bonita continua na barra)
+/                 /login.html        200
+/login            /login.html        200
+/signup           /login.html        200
+/app              /app.html          200
+/app/*            /app.html          200
+/creator          /creator.html      200
+/creator/*        /creator.html      200
+/admin            /admin/index.html  200
+/admin/           /admin/index.html  200
+/maintenance      /maintenance.html  200
+
+# Endereços antigos -> caminho novo (301)
+/app.html         /app               301
+/login.html       /login             301
+/index.html       /login             301
+/creator.html     /creator           301
+/Admin            /admin             301
+/Admin/*          /admin/:splat      301
+/home             /app               301
+/catalog          /app/catalog       301
+/games            /app/games         301
+/download         /app/download      301
+/avatar           /app/avatar        301
+/groups           /app/groups        301
+/transactions     /app/my-money      301
+/builders-club    /app/internal/membership 301
