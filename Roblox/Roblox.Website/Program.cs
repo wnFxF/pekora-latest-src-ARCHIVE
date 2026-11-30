@@ -11,6 +11,18 @@ using Roblox.Website.Hubs;
 using System.Reflection;
 using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Mvc.Formatters;
+static string EnsureDirectory(string? path)
+{
+    if (string.IsNullOrWhiteSpace(path))
+        throw new InvalidOperationException("A required directory path is missing from appsettings.json.");
+
+    var fullPath = Path.GetFullPath(path);
+    Directory.CreateDirectory(fullPath);
+    return Path.EndsInDirectorySeparator(fullPath)
+        ? fullPath
+        : fullPath + Path.DirectorySeparatorChar;
+}
+
 var domain = AppDomain.CurrentDomain;
 // Set a timeout interval of 5 seconds.
 domain.SetData("REGEX_DEFAULT_MATCH_TIMEOUT", TimeSpan.FromSeconds(5));
@@ -27,16 +39,16 @@ Roblox.Services.Cache.Configure(configuration.GetSection("Redis").Value!);
 
 // Config
 Roblox.Configuration.CdnBaseUrl = configuration.GetSection("CdnBaseUrl").Value!;
-Roblox.Configuration.AssetDirectory = configuration.GetSection("Directories:Asset").Value!;
-Roblox.Configuration.StorageDirectory = configuration.GetSection("Directories:Storage").Value!;
-Roblox.Configuration.ThumbnailsDirectory = configuration.GetSection("Directories:Thumbnails").Value!;
-Roblox.Configuration.GroupIconsDirectory = configuration.GetSection("Directories:GroupIcons").Value!;
-Roblox.Configuration.PublicDirectory = configuration.GetSection("Directories:Public").Value!;
-Roblox.Configuration.XmlTemplatesDirectory = configuration.GetSection("Directories:XmlTemplates").Value!;
-Roblox.Configuration.JsonDataDirectory = configuration.GetSection("Directories:JsonData").Value!;
-Roblox.Configuration.ScriptDirectory = configuration.GetSection("Directories:ScriptsData").Value!;
-Roblox.Configuration.AdminBundleDirectory = configuration.GetSection("Directories:AdminBundle").Value!;
-Roblox.Configuration.EconomyChatBundleDirectory = configuration.GetSection("Directories:EconomyChatBundle").Value!;
+Roblox.Configuration.AssetDirectory = EnsureDirectory(configuration.GetSection("Directories:Asset").Value);
+Roblox.Configuration.StorageDirectory = EnsureDirectory(configuration.GetSection("Directories:Storage").Value);
+Roblox.Configuration.ThumbnailsDirectory = EnsureDirectory(configuration.GetSection("Directories:Thumbnails").Value);
+Roblox.Configuration.GroupIconsDirectory = EnsureDirectory(configuration.GetSection("Directories:GroupIcons").Value);
+Roblox.Configuration.PublicDirectory = EnsureDirectory(configuration.GetSection("Directories:Public").Value);
+Roblox.Configuration.XmlTemplatesDirectory = EnsureDirectory(configuration.GetSection("Directories:XmlTemplates").Value);
+Roblox.Configuration.JsonDataDirectory = EnsureDirectory(configuration.GetSection("Directories:JsonData").Value);
+Roblox.Configuration.ScriptDirectory = EnsureDirectory(configuration.GetSection("Directories:ScriptsData").Value);
+Roblox.Configuration.AdminBundleDirectory = EnsureDirectory(configuration.GetSection("Directories:AdminBundle").Value);
+Roblox.Configuration.EconomyChatBundleDirectory = EnsureDirectory(configuration.GetSection("Directories:EconomyChatBundle").Value);
 Roblox.Configuration.BaseUrl = configuration.GetSection("BaseUrl").Value!;
 Roblox.Configuration.ShortBaseUrl = Roblox.Configuration.BaseUrl!.Replace("https://www.", "");
 Roblox.Configuration.HCaptchaPublicKey = configuration.GetSection("HCaptcha:Public").Value!;
@@ -57,7 +69,15 @@ Roblox.Configuration.ArbiterAuthorization = configuration.GetSection("ArbiterAut
 Roblox.Configuration.GameServerIp = configuration.GetSection("GameServerIp").Value!;
 Roblox.Configuration.UserAgentBypassSecret = configuration.GetSection("UserAgentBypassSecret").Value!;
 Roblox.Configuration.VerificationSecret = configuration.GetSection("VerificationSecret").Value!;
-Roblox.Configuration.LuaScriptsDirectory = configuration.GetSection("Directories:RCCLuaScripts").Value!;
+Roblox.Configuration.LuaScriptsDirectory = EnsureDirectory(configuration.GetSection("Directories:RCCLuaScripts").Value);
+
+// PhysicalFileProvider requires existing absolute directories, including empty prototype folders.
+EnsureDirectory(Path.Combine(Roblox.Configuration.PublicDirectory, "css", "roblox"));
+EnsureDirectory(Path.Combine(Roblox.Configuration.PublicDirectory, "js"));
+EnsureDirectory(Path.Combine(Roblox.Configuration.PublicDirectory, "UnsecuredContent"));
+EnsureDirectory(Path.Combine(Roblox.Configuration.PublicDirectory, "img"));
+EnsureDirectory(Roblox.Configuration.ThumbnailsDirectory);
+EnsureDirectory(Roblox.Configuration.GroupIconsDirectory);
 IConfiguration gameServerConfig = new ConfigurationBuilder().AddJsonFile("game-servers.json").Build();
 Roblox.Configuration.GameServerIpAddresses = gameServerConfig.GetSection("GameServers").Get<IEnumerable<GameServerConfigEntry>>()!;
 Roblox.Configuration.AssetValidationServiceUrl =
