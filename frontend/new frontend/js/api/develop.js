@@ -1,39 +1,35 @@
-// API "develop" - STATUS: NÃO CONECTADA. Preencha p (caminho), svc (serviço), m (método) e adapt depois de ler o controller do backend.
-// E(método) cria { m, p: "", svc: "default", auth: true, csrf: true, adapt: null }.
-//  - p: caminho, com {id}/{rowId}/... vindos de params. Vazio = a UI mostra "Not connected yet" (nunca falha em silêncio).
-//  - adapt(resposta, opções): converte a resposta do backend para o formato que a UI espera (ver BACKEND_INTEGRATION.md).
-//  - o método (m) abaixo é um palpite inicial: confirme no backend.
+// Project Kandi creator APIs mapped only where Roblox.Website Controllers/v1/Develop exposes a matching route.
 (function () {
   var E = KandiAPI.E;
   KandiAPI.define("develop", {
-  badges: E("GET"),
-  createBadge: E("POST"),
-  createGame: E("POST"),
-  createPass: E("POST"),
-  createPlace: E("POST"),
-  createProduct: E("POST"),
-  gameThumbnails: E("GET"),
-  generateThumbnail: E("POST"),
-  getAsset: E("GET"),
-  getBadge: E("GET"),
-  getGame: E("GET"),
-  getPass: E("GET"),
-  getProduct: E("GET"),
-  importPlace: E("POST"),        // membro envia o arquivo do jogo do Roblox (.rbxl/.rbxlx) -> cria o jogo+place (multipart)
-  mine: E("GET"),
-  moderation: E("GET"),
-  passes: E("GET"),
-  products: E("GET"),
-  updateAsset: E("PATCH"),
-  updateBadge: E("PATCH"),
-  updateGame: E("PATCH"),
-  updatePass: E("PATCH"),
-  updatePlace: E("POST"),
-  updateProduct: E("PATCH"),
-  uploadAsset: E("POST"),
-  uploadGameIcon: E("POST"),
-  uploadGameThumbnail: E("POST"),
-  uploadVersion: E("POST"),
-  versions: E("GET")
+    badges: E("GET", { p: "/badges/v1/universes/{id}/badges" }),
+    createBadge: E("POST"),
+    createGame: E("POST"),
+    createPass: E("POST"),
+    createPlace: E("POST"),
+    createProduct: E("POST", { p: "/develop/v1/universes/{id}/developerproducts" }),
+    gameThumbnails: E("GET", { p: "/thumbnails/v1/games/icons" }),
+    generateThumbnail: E("POST", { p: "/develop/v1/universes/{id}/thumbnails/auto-generated" }),
+    getAsset: E("GET", { p: "/develop/v1/assets" }),
+    getBadge: E("GET", { p: "/badges/v1/badges/{id}" }),
+    getGame: E("GET", { p: "/games/v1/games" }),
+    getPass: E("GET", { p: "/games/v1/games/game-passes/{id}" }),
+    getProduct: E("GET", { p: "/develop/v1/universes/{id}/developerproducts" }),
+    importPlace: E("POST"),
+    mine: E("GET", { p: "/develop/v1/user/is-verified-creator" }),
+    moderation: E("GET"),
+    passes: E("GET", { p: "/games/v1/games/{id}/game-passes" }),
+    products: E("GET", { p: "/develop/v1/universes/{id}/developerproducts" }),
+    updateAsset: E("PATCH", { p: "/develop/v1/assets/{id}" }),
+    updateBadge: E("PATCH", { p: "/badges/v1/badges/{id}" }),
+    updateGame: E("PATCH", { p: "/develop/v1/universes/{id}/max-player-count" }),
+    updatePass: E("PATCH"),
+    updatePlace: E("POST", { p: "/develop/v1/places/{id}/game-icons/auto-generated" }),
+    updateProduct: E("POST", { p: "/develop/v1/universes/{id}/developerproducts/{productId}/update" }),
+    uploadAsset: E("POST"),
+    uploadGameIcon: E("POST", { p: "/develop/v1/assets/upload-gameicon" }),
+    uploadGameThumbnail: E("POST", { p: "/develop/v1/assets/upload-thumbnail" }),
+    uploadVersion: E("POST"),
+    versions: E("GET", { p: "/develop/v1/assets/{id}/published-versions" })
   });
 })();
