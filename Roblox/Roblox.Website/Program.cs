@@ -258,8 +258,21 @@ if (!string.IsNullOrWhiteSpace(kandiFrontendPath) && Directory.Exists(kandiFront
                 return;
             }
 
-            if (path == "/" || path == "/login" || path == "/signup")
+            // Separate login and signup documents provide the correct default form without JavaScript.
+            if (path == "/login")
+            {
+                context.Response.Headers.CacheControl = "no-store, no-cache, must-revalidate";
+                context.Request.Path = "/login-page.html";
+            }
+            else if (path == "/" || path == "/signup")
+            {
+                context.Response.Headers.CacheControl = "no-store, no-cache, must-revalidate";
                 context.Request.Path = "/login.html";
+            }
+            else if (path == "/app/terms" || path == "/app/privacy")
+            {
+                context.Request.Path = path == "/app/terms" ? "/terms.html" : "/privacy.html";
+            }
             else if (path == "/app" || path.StartsWithSegments("/app") || path == "/home" || path.StartsWithSegments("/home"))
                 context.Request.Path = "/app.html";
             else if (path == "/creator" || path.StartsWithSegments("/creator"))
