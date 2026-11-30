@@ -1,25 +1,25 @@
-# PEKORA_BACKEND_INTEGRATION.md
+# BACKEND_INTEGRATION.md
 
-> Documento de passagem para o **Codex**. O frontend do Project Kandi foi **preparado** (arquivos, rotas, páginas, camada de API, navegação, Creator Hub). **Nada está conectado ao PekoraSource ainda e nada foi testado contra um backend real.** Seu trabalho é a integração.
+> Documento de passagem para o **Codex**. O frontend do Project Kandi foi **preparado** (arquivos, rotas, páginas, camada de API, navegação, Creator Hub). **A camada de sessão Kandi já está ligada no código, mas ainda não foi compilada nem testada contra um backend rodando.** Os outros módulos permanecem pendentes.
 
 ## 1. Regras (valem para toda a tarefa)
 
-1. Antes de cada recurso: ler o controller → o service → DTOs/models do PekoraSource. Conferir método HTTP, rota, parâmetros, corpo, resposta, autenticação e permissões.
+1. Antes de cada recurso: ler o controller → o service → DTOs/models do backend ASP.NET Core. Conferir método HTTP, rota, parâmetros, corpo, resposta, autenticação e permissões.
 2. **Nunca inventar rotas.** Se o endpoint não existir (ex.: `Promocodes` é uma *Razor page*, não JSON), documentar como "Bloqueado pelo backend" ou criar uma rota segura no backend e documentar.
 3. Nada de respostas falsas, saldos fixos, usuários de exemplo ou transações simuladas. Erros de API **nunca** são engolidos (a UI mostra a mensagem).
 4. Nunca colocar segredos, tokens de bot ou chaves no JavaScript do navegador.
 5. Não expor funções administrativas a usuários comuns (`perm` nas rotas/menus).
-6. **Branding**: manter logo, favicon, ícones, moedas e `assets/` do Kandi. Não importar nada visual do Pekora nem do Hexium. Não migrar para Next.js/React.
-7. Trabalhar em branch própria (ex.: `feature/pekora-integration`), commits descritivos.
+6. **Branding**: manter logo, favicon, ícones, moedas e `assets/` do Kandi. Não importar nada visual do backend nem do Hexium. Não migrar para Next.js/React.
+7. Trabalhar em branch própria (ex.: `feature/backend-integration`), commits descritivos.
 8. Só marcar "Testado" o que foi realmente testado contra o backend rodando.
 
 ## 2. Arquitetura
 
 | Arquivo | Função |
 |---|---|
-| `js/config.js` | Configuração central: `DEMO`, `API_BASE`, `SERVICES` (URL por serviço), `CSRF`, `AUTH_MODE`, `ENDPOINTS` (contrato antigo/demo), `DISCORD_INVITE`. |
-| `js/api.js` | Cliente HTTP **único** (as funções antigas `login/signup/me/home/catalog/...` agora são atalhos para `call()`). `KandiAPI.call("modulo.metodo", {params, query, body})`, `define`, `E`, `adapters` (shape/list/cursor), `contracts`, `mode()`, `configIssues()`. Auth (`AUTH_MODE` = `unset`/`cookie`/`token`), CSRF com 1 retry, timeout, evento `kandi:unauthorized` no 401. Resposta HTML com status 200 **não** é sucesso (`kind: "format"`); `raw: true` permite ao `adapt` decidir (ex.: Razor Page). |
-| `js/api/*.js` | **Um arquivo por domínio** (26 módulos, 191 métodos). Todos começam **não conectados** (`p: ""`). |
+| `js/config.js` | Configuração central: `DEMO`, `API_BASE`, `SERVICES` (URL por serviço), `CSRF`, `AUTH_MODE`, `ENDPOINTS` (contrato antigo/demo). |
+| `js/api.js` | Cliente HTTP **único** (as funções antigas `login/signup/me/home/catalog/...` agora são atalhos para `call()`). `KandiAPI.call("modulo.metodo", {params, query, body})`, `define`, `E`, `adapters` (shape/list/cursor), `contracts`, `mode()`, `configIssues()`. Auth (`AUTH_MODE` = `cookie` para a sessão Kandi), CSRF com 1 retry, timeout, evento `kandi:unauthorized` no 401. Resposta HTML com status 200 **não** é sucesso (`kind: "format"`); `raw: true` permite ao `adapt` decidir (ex.: Razor Page). |
+| `js/api/*.js` | **Um arquivo por domínio** (26 módulos, 191 métodos). A sessão Kandi tem rotas; a maioria dos demais métodos continua **não conectada** (`p: ""`). |
 | `js/routes.js` | Registro de rotas (`KANDI_ROUTES`, 89 rotas) e menu lateral (`KANDI_NAV`). Rotas são *dados*, não código. |
 | `js/pages.js` | Renderizador: blocos `list`, `form`, `detail`, `tabs`, `static`, `actions`, `chat`, `trade`, `sections` (games), `catgrid` (inventário), `promo`, `settings`, `rows`, `theme`, `heading`. |
 | `js/app.js` | Shell (topo, menu lateral estilo Hexium, menu da engrenagem), páginas originais (home, catalog, avatar, groups, transactions, builders-club, download), roteamento por hash. |
@@ -43,8 +43,11 @@ search: E("GET", { svc: "default", p: "/v1/games/list", adapt: function (r) {
 
 **Paginação**: a UI manda `page` e `limit` (`C.PAGE_SIZE`). Se o backend usa cursor, guarde-o no `adapt` e devolva `hasMore`/`totalPages`/`total`.
 **CSRF**: `config.CSRF` e o retry em `api.js` são um *palpite não verificado*. Confirmar no backend como o token é emitido e enviado (e se o header precisa ser exposto via CORS).
-**Autenticação/sessão**: `AUTH_MODE` agora começa em `"unset"` (nenhuma credencial é enviada) — **não** se presume Bearer. Defina `cookie` ou `token` só depois de ler a autenticação do PekoraSource e marque `CONFIRMED.auth/csrf/api` em `config.js` (apaga o aviso "Integration pending"). As funções antigas foram unificadas: `login→auth.login`, `signup→auth.signup`, `logout→auth.logout`, `me→auth.me`, `home→site.home`, `catalog→catalog.search`, `feedPost→feed.post`, `groups→groups.mine`, `transactions→economy.transactions`, `avatar→avatar.items`, `buildersClub→membership.tiers` (4 métodos novos, todos não conectados). `auth.me` deve devolver `{ id, username, thumbnail?, currency, tickets, events?, permissions? }`; só o servidor define "autenticado" (falha de rede/5xx mostra erro com Retry, não vai ao login). Contratos legados que as páginas originais ainda leem: `site.home → {continue,popular,feed,blog,events}`, `groups.mine → {groups|items}`, `economy.transactions → {rows|items:[{date,member,description,amount}]}`, `membership.tiers → {tiers|items:[{name,perDay,price}], membership}`.
-**Discord**: o "Verified" só aparece quando `auth.discordStatus` (novo, não conectado; esperado `{ verified:true, id, username, avatar? }`) confirma no servidor. O cookie `discord_profile` sozinho não prova nada. O backend deve validar a verificação no cadastro.
+**Autenticação/sessão**: `AUTH_MODE` usa `cookie` e `API_BASE` aponta para `/apisite`. O controller `KandiSessionController` implementa `auth.config`, `auth.login`, `auth.signup`, `auth.me` e `auth.logout` em `/apisite/kandi/session`. Login/cadastro exigem hCaptcha; cadastro aberto exige `KandiFrontend:AllowOpenSignup=true` e `SignupEnabled`. CSRF permanece ativo. Marque `CONFIRMED.auth/csrf/api` como true somente após compilar e testar no backend real. As funções antigas foram unificadas: `login→auth.login`, `signup→auth.signup`, `logout→auth.logout`, `me→auth.me`, `home→site.home`, `catalog→catalog.search`, `feedPost→feed.post`, `groups→groups.mine`, `transactions→economy.transactions`, `avatar→avatar.items`, `buildersClub→membership.tiers` (os métodos de sessão Kandi já conectados são `auth.config`, `auth.login`, `auth.signup`, `auth.me` e `auth.logout`; os demais continuam pendentes). `auth.me` atualmente devolve `{ id, username }`; só o servidor define "autenticado" (falha de rede/5xx mostra erro com Retry, não vai ao login). Contratos legados que as páginas originais ainda leem: `site.home → {continue,popular,feed,blog,events}`, `groups.mine → {groups|items}`, `economy.transactions → {rows|items:[{date,member,description,amount}]}`, `membership.tiers → {tiers|items:[{name,perDay,price}], membership}`.
+
+## KANSECURITY
+
+O cookie de sessão do backend foi renomeado para `.KANSECURITY`. Ele deve permanecer HttpOnly, Secure em HTTPS e SameSite=Lax. O navegador não deve ler nem armazenar o JWT; a autenticação usa o cookie de sessão gerenciado pelo ASP.NET Core. O middleware CSRF continua ativo para operações de escrita e a API frontend deve enviar o cabeçalho `x-csrf-token` recebido do servidor.
 
 ## 3. Contratos de dados esperados pela UI (o `adapt` converte o backend para isto)
 
@@ -53,7 +56,7 @@ search: E("GET", { svc: "default", p: "/v1/games/list", adapt: function (r) {
 - **Game**: `{ id, name, thumbnail, playing, likeRatio(0-1), url? }` — **Item/Asset**: `{ id, name, creator?, thumbnail, price?, value?, sales?, isNew?, worn?, url? }` — **Thumb**: `{ url }`.
 - **Detail**: `{ title|name, subtitle?, thumbnail?, description?, stats: [[rótulo, valor]], sections?: [{title, items:[row]}], extras usados em links ({id}, {senderId}, {creatorId}, {partnerId} p/ trade/:id) }`.
 - **Form prefill** (`load`): objeto com chaves = `name` dos campos. Erros por campo: `new KandiAPI.ApiError(status, msg, {campo: msg})`.
-- **`account.get`** (Settings → Account Info): `{ username, email, emailVerified, discord, about, birthday("YYYY-MM-DD"), gender("male"|"female"), country("US") }`. **`account.getSocial`**: chaves `facebook, twitter, youtube, twitch, discord, telegram, tiktok, github, roblox, guilded, googleplus`.
+- **`account.get`** (Settings → Account Info): `{ username, email, emailVerified, about, birthday("YYYY-MM-DD"), gender("male"|"female"), country("US") }`. **`account.getSocial`**: chaves `facebook, twitter, youtube, twitch, telegram, tiktok, github, roblox, guilded, googleplus`.
 - **Games (`games.search`)** recebe `sort` (`popular`/`favorites`/`updated`/vazio), `q`, `limit`. **Inventário (`inventory.list`)** recebe `category`, `page`, `limit` e devolve `total`/`totalPages` (a UI mostra "Showing a - b of N").
 - **Trade**: `inventory.collectibles` (meu) e `users.collectibles` (do outro, `params.id`) recebem `category`, `page`; envio `{ offerItems:[ids], requestItems:[ids], offerRobux, requestRobux }`; máximo de 4 itens por lado na UI (`maxItems`, ajustar ao backend). `trades.get` deve devolver `partnerId`.
 - **Promocodes**: `promocodes.redeem` body `{ code }`; resposta com `message` e opcional `reward`. Erros (código vazio/inválido/já resgatado) vêm como `ApiError`.
@@ -93,7 +96,6 @@ Legenda: UI = implementada; Backend = conectada; Teste = testada com backend rea
 | `#groups/search` | Group Search | não | `groups.search` | ✅ | ❌ | ❌ | UI pronta, sem backend |
 | `#profile` | Profile | não | `friends.follow`, `friends.remove`, `friends.request`, `users.badges`, `users.creations`, `users.favorites`, `users.friends`, `users.get`, `users.groups`, `users.inventory`, `users.usernameHistory` | ✅ | ❌ | ❌ | UI pronta, sem backend |
 | `#user/:id` | Profile | não | `friends.follow`, `friends.remove`, `friends.request`, `users.badges`, `users.creations`, `users.favorites`, `users.friends`, `users.get`, `users.groups`, `users.inventory`, `users.usernameHistory` | ✅ | ❌ | ❌ | UI pronta, sem backend |
-| `#account` | My Settings | não | `account.changeEmail`, `account.changePassword`, `account.changeUsername`, `account.delete`, `account.get`, `account.getPrivacy`, `account.getSocial`, `account.logoutOthers`, `account.logoutSession`, `account.sessions`, `account.updateDiscord`, `account.updatePersonal`, `account.updatePrivacy`, `account.updateSocial` | ✅ | ❌ | ❌ | UI pronta, sem backend |
 | `#inventory` | Inventory | não | `inventory.list` | ✅ | ❌ | ❌ | UI pronta, sem backend |
 | `#avatar/outfits` | Outfits | não | `avatar.createOutfit`, `avatar.deleteOutfit`, `avatar.outfits`, `avatar.renameOutfit`, `avatar.updateOutfit`, `avatar.wearOutfit` | ✅ | ❌ | ❌ | UI pronta, sem backend |
 | `#avatar/body` | Body | não | `avatar.getBody`, `avatar.setBodyColors`, `avatar.setScales`, `avatar.setType` | ✅ | ❌ | ❌ | UI pronta, sem backend |
@@ -166,17 +168,17 @@ Legenda: UI = implementada; Backend = conectada; Teste = testada com backend rea
 | `#donations` | Donations | não | — | ✅ | ❌ | ❌ | UI pronta, sem backend |
 | `creator.html#creations[/aba[/sub]]` | Creator Hub: Creations (Experience / Avatar Items / Development Items) | não | `develop.mine` | ✅ | ❌ | ❌ | UI pronta, sem backend |
 | `#home`, `#catalog`, `#avatar`, `#groups`, `#transactions`, `#builders-club`, `#download` | páginas originais do Kandi | não (download: sim) | contrato antigo (`config.ENDPOINTS`) | ✅ | ❌ | ❌ | já existiam; migrar para `call()` |
-| `index.html` | Login/Signup (+Discord) | sim | `KandiAPI.login/signup` | ✅ | ❌ | ❌ | já existia; falta ligar à autenticação real, 2FA, erros reais |
+| `login.html` | Login/Signup Kandi | sim | `auth.config`, `auth.login`, `auth.signup`, `auth.me`, `auth.logout` | ✅ | ✅ | ❌ | endpoints adicionados; falta teste em runtime |
 
-Testes automatizados (`python3 tests/smoke.py`, Chromium headless): 31/31 verificações passam em modo DEMO e contra um **stub descartável** que só exercita o transporte (erro 500, HTML-200, 204, 401, timeout, rede, XSS, senha fora do storage). **Nenhum teste usou o PekoraSource.** Testes anteriores **sem backend** (modo DEMO, Chromium headless, viewport de celular): as rotas amostradas renderizam sem erro de JavaScript (home, games, inventory, account, trade/new, promocodes, `#promo`, about, develop/*, catalog/limiteds, advertisements/new, friends, creator hub e suas sub-rotas); validação de campo obrigatório funciona; ações de escrita mostram "Demo mode…" em vez de sucesso falso; rota inexistente mostra 404; menu lateral e menu da engrenagem abrem. **Nenhum teste contra o PekoraSource foi feito.**
+Testes automatizados (`python3 tests/smoke.py`, Chromium headless): 31/31 verificações passam em modo DEMO e contra um **stub descartável** que só exercita o transporte (erro 500, HTML-200, 204, 401, timeout, rede, XSS, senha fora do storage). **Nenhum teste usou o backend ASP.NET Core.** Testes anteriores **sem backend** (modo DEMO, Chromium headless, viewport de celular): as rotas amostradas renderizam sem erro de JavaScript (home, games, inventory, account, trade/new, promocodes, `#promo`, about, develop/*, catalog/limiteds, advertisements/new, friends, creator hub e suas sub-rotas); validação de campo obrigatório funciona; ações de escrita mostram "Demo mode…" em vez de sucesso falso; rota inexistente mostra 404; menu lateral e menu da engrenagem abrem. **Nenhum teste contra o backend ASP.NET Core foi feito.**
 
 ## 6. Infraestrutura que falta (aviso)
-- O README/Notes do PekoraSource dizem que o **game-arbiter não está incluído**. Sem ele (e sem RCC/servidores de jogo) não há alocação de servidor, join script nem conexão de jogadores. Inspecionar e documentar o que falta; `games.join` só deve ser conectado se a infraestrutura existir. **Não fingir que o jogo abre.**
-- **Promocodes**: o PekoraSource tem `Pages/Internal/Promocodes.cshtml(.cs)` + `Services/Promocodes.cs` (resgata Robux/asset, impede resgate duplicado). É página Razor, **não é API JSON**: inspecionar e usar uma rota existente ou criar uma rota segura no backend; a UI (`#promocodes`) já valida código vazio, exige o aceite e mostra erro/sucesso vindos da API.
+- O README/Notes do backend ASP.NET Core dizem que o **game-arbiter não está incluído**. Sem ele (e sem RCC/servidores de jogo) não há alocação de servidor, join script nem conexão de jogadores. Inspecionar e documentar o que falta; `games.join` só deve ser conectado se a infraestrutura existir. **Não fingir que o jogo abre.**
+- **Promocodes**: o backend ASP.NET Core tem `Pages/Internal/Promocodes.cshtml(.cs)` + `Services/Promocodes.cs` (resgata Robux/asset, impede resgate duplicado). É página Razor, **não é API JSON**: inspecionar e usar uma rota existente ou criar uma rota segura no backend; a UI (`#promocodes`) já valida código vazio, exige o aceite e mostra erro/sucesso vindos da API.
 - Upload de arquivos (assets, ícones, places) usa `multipart/form-data` (`FormData`): confirmar o formato esperado.
 - Creator Hub em outro domínio (como `create.<site>`): ajustar o link "Create" (`app.js`) e `server.py`/hospedagem; os dois HTML compartilham `js/` e `css/`.
 
-## 7. Métodos de API (todos pendentes)
+## 7. Métodos de API (exceto os endpoints de sessão Kandi já ligados)
 ### `js/api/account.js`
 - [ ] `account.changeEmail` (POST, palpite) — não conectado
 - [ ] `account.changePassword` (POST, palpite) — não conectado
@@ -188,7 +190,6 @@ Testes automatizados (`python3 tests/smoke.py`, Chromium headless): 31/31 verifi
 - [ ] `account.logoutOthers` (POST, palpite) — não conectado
 - [ ] `account.logoutSession` (POST, palpite) — não conectado
 - [ ] `account.sessions` (GET, palpite) — não conectado
-- [ ] `account.updateDiscord` (POST, palpite) — não conectado
 - [ ] `account.updatePersonal` (POST, palpite) — não conectado
 - [ ] `account.updatePrivacy` (POST, palpite) — não conectado
 - [ ] `account.updateSocial` (POST, palpite) — não conectado
@@ -201,13 +202,12 @@ Testes automatizados (`python3 tests/smoke.py`, Chromium headless): 31/31 verifi
 
 ### `js/api/auth.js`
 - [ ] `auth.applyAccount` (POST, palpite) — não conectado
-- [ ] `auth.discordStatus` (GET, novo, sem rota) — não conectado
 - [ ] `auth.forgotPassword` (POST, palpite) — não conectado
-- [ ] `auth.login` (POST, palpite) — não conectado
-- [ ] `auth.logout` (POST, palpite) — não conectado
-- [ ] `auth.me` (GET, palpite) — não conectado
+- [x] `auth.login` (POST, KandiSessionController) — ligado; teste pendente
+- [x] `auth.logout` (POST, KandiSessionController) — ligado; teste pendente
+- [x] `auth.me` (GET, KandiSessionController) — ligado; teste pendente
 - [ ] `auth.resetPassword` (POST, palpite) — não conectado
-- [ ] `auth.signup` (POST, palpite) — não conectado
+- [x] `auth.signup` (POST, KandiSessionController) — ligado; teste pendente
 - [ ] `auth.twoFactorDisable` (POST, palpite) — não conectado
 - [ ] `auth.twoFactorEnable` (POST, palpite) — não conectado
 - [ ] `auth.twoFactorStatus` (GET, palpite) — não conectado

@@ -63,7 +63,7 @@
   function modeBar() {
     var m = A.mode(), i = A.configIssues();
     if (m === "demo") return '<div class="mb demo"><b>DEMO MODE</b> No server connection. Data is empty and actions are disabled.</div>';
-    if (m === "stub") return '<div class="mb demo"><b>LOCAL TEST API</b> Not PekoraSource.</div>';
+    if (m === "stub") return '<div class="mb demo"><b>LOCAL TEST API</b> Not the live backend.</div>';
     return i.length ? '<div class="mb warn"><b>Integration pending:</b> ' + esc(i.join("; ")) + ".</div>" : "";
   }
 

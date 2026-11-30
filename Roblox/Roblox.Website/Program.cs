@@ -201,6 +201,55 @@ Roblox.Website.Middleware.CsrfMiddleware.Configure(Guid.NewGuid().ToString() + G
 app.UseSwagger();
 app.UseSwaggerUI();
 
+// Serve the Kandi static frontend from this ASP.NET Core host (same origin as /apisite APIs).
+// KandiFrontend:Path may override the repository-relative auto-detection for deployments.
+var configuredKandiFrontendPath = configuration["KandiFrontend:Path"];
+var kandiFrontendCandidates = new[]
+{
+    Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "frontend", "new frontend")),
+    Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "frontend", "new frontend")),
+    Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "frontend", "new frontend")),
+};
+var kandiFrontendPath = string.IsNullOrWhiteSpace(configuredKandiFrontendPath)
+    ? kandiFrontendCandidates.FirstOrDefault(Directory.Exists)
+    : Path.GetFullPath(configuredKandiFrontendPath);
+if (!string.IsNullOrWhiteSpace(kandiFrontendPath) && Directory.Exists(kandiFrontendPath))
+{
+    var kandiFrontendProvider = new PhysicalFileProvider(kandiFrontendPath);
+    app.Use(async (context, next) =>
+    {
+        var path = context.Request.Path;
+        var relativePath = path.Value?.TrimStart('/').Replace('/', Path.DirectorySeparatorChar) ?? "";
+        var candidateFile = Path.GetFullPath(Path.Combine(kandiFrontendPath, relativePath));
+        var rootPrefix = Path.GetFullPath(kandiFrontendPath) + Path.DirectorySeparatorChar;
+        var isExistingFrontendFile = candidateFile.StartsWith(rootPrefix, StringComparison.Ordinal) && File.Exists(candidateFile);
+
+        // Existing assets (including /admin/css and /admin/js) must be served as files, not rewritten to HTML.
+        if (!isExistingFrontendFile)
+        {
+            if (path == "/" || path == "/login" || path == "/signup")
+                context.Request.Path = "/login.html";
+            else if (path == "/app" || path.StartsWithSegments("/app") || path == "/home" || path.StartsWithSegments("/home"))
+                context.Request.Path = "/app.html";
+            else if (path == "/creator" || path.StartsWithSegments("/creator"))
+                context.Request.Path = "/creator.html";
+            else if (path == "/admin" || path.StartsWithSegments("/admin"))
+                context.Request.Path = "/admin/index.html";
+        }
+
+        await next();
+    });
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = kandiFrontendProvider,
+        RequestPath = "",
+    });
+}
+else
+{
+    app.Logger.LogWarning("Kandi frontend directory was not found. Set KandiFrontend:Path to the 'frontend/new frontend' directory.");
+}
+
 app.UseMiddleware<FrontendProxyMiddleware>();
 //app.UseMiddleware<RobloxLoggingMiddleware>();
 //app.UseRobloxLoggingMiddleware();
@@ -210,7 +259,7 @@ app.UseExceptionHandler("/error");
 //CommandHandler.Configure(configuration.GetSection("Render:BaseUrl").Value, configuration.GetSection("Render:Authorization").Value); // will be removed soon
 
 RenderingHandler.Configure();
-SessionMiddleware.Configure(configuration.GetSection("Jwt:Sessions").Value!);
+SessionMiddleware.Configure(configuration.GetSection("Jwt:Sessions").Value!, configuration.GetValue<bool>("KandiFrontend:AllowOpenSignup"));
 app.UseTimerMiddleware(); // Must always be last
 Roblox.Services.Signer.SignService.Setup();
 _ = Task.Run(async () =>

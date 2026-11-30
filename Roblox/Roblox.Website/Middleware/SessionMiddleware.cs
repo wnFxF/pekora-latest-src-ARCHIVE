@@ -26,8 +26,8 @@ public class JwtEntry
 public class SessionMiddleware
 {
     private RequestDelegate _next;
-    public const string CookieName = ".PEKOSECURITY";
-    public const string AltCookieName = ".PEKORASECURITY";
+    public const string CookieName = ".KANSECURITY";
+    public const string AltCookieName = ".KANSECURITY_ALT";
     // JWT Config
     private static readonly IJwtAlgorithm Algorithm = new HMACSHA512Algorithm();
     private static readonly IJsonSerializer Serializer = new JsonNetSerializer();
@@ -39,11 +39,13 @@ public class SessionMiddleware
     private static readonly IJwtDecoder Decoder = new JwtDecoder(Serializer, Validator, UrlEncoder, Algorithm);
 
     private static string cookieJwtKey { get; set; }
+    public static bool AllowOpenSignup { get; private set; }
 
-    public static void Configure(string newJwtKey)
+    public static void Configure(string newJwtKey, bool allowOpenSignup = false)
     {
         if (cookieJwtKey != null) throw new Exception("Already configured");
         cookieJwtKey = newJwtKey;
+        AllowOpenSignup = allowOpenSignup;
     }
 
 
@@ -131,7 +133,7 @@ public class SessionMiddleware
                     }
                     // Check if user filled out new app
                     var appStatus = await users.IsUserApproved(userInfo.userId);
-                    if (!appStatus && !userInfo.isAdmin && !userInfo.isModerator && !StaffFilter.IsOwner(userInfo.userId))
+                    if (!AllowOpenSignup && !appStatus && !userInfo.isAdmin && !userInfo.isModerator && !StaffFilter.IsOwner(userInfo.userId))
                     {
                         if (!currentPath.StartsWith("/auth/"))
                         {

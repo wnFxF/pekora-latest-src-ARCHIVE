@@ -1,6 +1,6 @@
 // Project Kandi - camada de API ÚNICA. Todas as páginas falam com o backend por aqui: KandiAPI.call("modulo.metodo", { params, query, body }).
 // Regras: nenhuma rota é inventada (p vazio = "não conectado"), erros do servidor nunca viram sucesso, nenhum dado falso é criado.
-// Os módulos em js/api/*.js só DECLARAM os métodos (KandiAPI.define). Conversão do formato do Pekora -> contrato da UI = função `adapt` de cada método.
+// Os módulos em js/api/*.js só DECLARAM os métodos (KandiAPI.define). Conversão do formato do backend -> contrato da UI = função `adapt` de cada método.
 (function () {
   "use strict";
   var C = window.KANDI_CONFIG, DK = "kandi_demo_user";
@@ -12,7 +12,7 @@
   function ApiError(status, message, fields, kind) { this.name = "ApiError"; this.status = status; this.message = message; this.fields = fields || {}; this.kind = kind || "http"; }
   ApiError.prototype = Object.create(Error.prototype); ApiError.prototype.constructor = ApiError;
   function first(v) { return Array.isArray(v) ? first(v[0]) : (typeof v === "string" ? v : (v && typeof v.message === "string" ? v.message : null)); }
-  // Lê formatos de erro comuns (nenhum é presumido como o do Pekora): { message }, ProblemDetails { title, detail, errors:{campo:[msg]} }, { errors:[{message}] }, { error:"..." }.
+  // Lê formatos de erro comuns (nenhum é presumido como o do backend): { message }, ProblemDetails { title, detail, errors:{campo:[msg]} }, { errors:[{message}] }, { error:"..." }.
   function parseError(data, status) {
     var msg = null, fields = {};
     if (typeof data === "string") msg = data;
@@ -30,7 +30,7 @@
   var DEFS = {};
   // E(método, opções): { m, p:"", svc:"default", auth:true, csrf:true, adapt:null, raw:false, timeout:0 }
   //   p       caminho (com {id}/{rowId}... vindos de params). Vazio = NÃO CONECTADO (a UI mostra um erro claro, nunca falha em silêncio).
-  //   adapt   adapt(resposta, opções) -> formato que a UI espera (ver KandiAPI.adapters e PEKORA_BACKEND_INTEGRATION.md seção 3).
+  //   adapt   adapt(resposta, opções) -> formato que a UI espera (ver KandiAPI.adapters e BACKEND_INTEGRATION.md seção 3).
   //   raw     true = a resposta pode não ser JSON (ex.: Razor Page): o adapt recebe { status, ok, redirected, url, text, data } e DECIDE se é sucesso (lance ApiError se não for).
   //   timeout ms, para métodos lentos.
   function E(m, o) { var d = { m: m, p: "", svc: "default", auth: true, csrf: true, adapt: null, raw: false, timeout: 0 }; for (var k in o || {}) d[k] = o[k]; return d; }
@@ -159,7 +159,7 @@
     }
   }
   function baseFor(d) { var b = C.SERVICES && C.SERVICES[d.svc || "default"]; return (b || C.API_BASE || "").replace(/\/$/, ""); }
-  // Para a API de teste local (USE_STUB): mapeia métodos legados para config.ENDPOINTS. Nunca preenche rotas do Pekora.
+  // Para a API de teste local (USE_STUB): mapeia métodos legados para config.ENDPOINTS. Nunca preenche rotas do backend.
   var STUB = { "auth.login": "login", "auth.signup": "signup", "auth.logout": "logout", "auth.me": "me", "site.home": "home", "catalog.search": "catalog", "feed.post": "feedPost", "groups.mine": "groups", "economy.transactions": "transactions", "avatar.items": "avatar", "membership.tiers": "buildersClub" };
 
   // KandiAPI.call("games.search", { params: {id}, query: {}, body: {} }) -> Promise (resolve só com sucesso real; qualquer falha rejeita com ApiError)
