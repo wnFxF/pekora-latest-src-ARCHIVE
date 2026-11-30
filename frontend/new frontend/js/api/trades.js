@@ -7,6 +7,6 @@
     create: E("POST", { p: "/trades/v1/trades/send" }),
     decline: E("POST", { p: "/trades/v1/trades/{id}/decline" }),
     get: E("GET", { p: "/trades/v1/trades/{id}" }),
-    list: E("GET", { p: "/trades/v1/trades/{tradeType}" })
+    list: E("GET", { p: "", path: function (o) { var q=o.query||{}; var t=q.type||"incoming"; var map={incoming:"inbound",outgoing:"outbound",completed:"completed",inactive:"inactive"}; return "/trades/v1/trades/"+(map[t]||"inbound"); }, query: function (o) { var q=o.query||{}; return { limit:q.limit||20, cursor:q.cursor }; } })
   });
 })();
