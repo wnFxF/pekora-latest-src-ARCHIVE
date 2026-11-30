@@ -1,16 +1,12 @@
-// API "friends" - STATUS: NÃO CONECTADA. Preencha p (caminho), svc (serviço), m (método) e adapt depois de ler o controller do backend.
-// E(método) cria { m, p: "", svc: "default", auth: true, csrf: true, adapt: null }.
-//  - p: caminho, com {id}/{rowId}/... vindos de params. Vazio = a UI mostra "Not connected yet" (nunca falha em silêncio).
-//  - adapt(resposta, opções): converte a resposta do backend para o formato que a UI espera (ver BACKEND_INTEGRATION.md).
-//  - o método (m) abaixo é um palpite inicial: confirme no backend.
+// Project Kandi friendship APIs mapped to Roblox.Website Controllers/v1/Friends.
 (function () {
   var E = KandiAPI.E;
   KandiAPI.define("friends", {
-  accept: E("POST"),
-  decline: E("POST"),
-  follow: E("POST"),
-  list: E("GET"),
-  remove: E("POST"),
-  request: E("POST")
+    accept: E("POST", { p: "/friends/v1/users/{id}/accept-friend-request" }),
+    decline: E("POST", { p: "/friends/v1/users/{id}/decline-friend-request" }),
+    follow: E("POST", { p: "/friends/v1/users/{id}/follow" }),
+    list: E("GET", { p: "/friends/v1/users/{id}/friends" }),
+    remove: E("POST", { p: "/friends/v1/users/{id}/unfriend" }),
+    request: E("POST", { p: "/friends/v1/users/{id}/request-friendship" })
   });
 })();
