@@ -247,6 +247,17 @@ if (!string.IsNullOrWhiteSpace(kandiFrontendPath) && Directory.Exists(kandiFront
         // Existing assets (including /admin/css and /admin/js) must be served as files, not rewritten to HTML.
         if (!isExistingFrontendFile)
         {
+            // Redirect legacy Pekora authentication URLs to the Kandi login/signup UI.
+            // A redirect (rather than an internal rewrite) keeps location.pathname correct for login.html.
+            if (path.StartsWithSegments("/auth"))
+            {
+                var destination = path.Value?.Contains("signup", StringComparison.OrdinalIgnoreCase) == true
+                    ? "/signup"
+                    : "/login";
+                context.Response.Redirect(destination + context.Request.QueryString);
+                return;
+            }
+
             if (path == "/" || path == "/login" || path == "/signup")
                 context.Request.Path = "/login.html";
             else if (path == "/app" || path.StartsWithSegments("/app") || path == "/home" || path.StartsWithSegments("/home"))
