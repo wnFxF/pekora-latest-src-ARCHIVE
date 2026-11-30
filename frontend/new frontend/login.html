@@ -99,7 +99,13 @@ a{color:#d6338a;font-weight:700;text-decoration:none}a:hover{text-decoration:und
     }
     say(""); var b = $("btnSignup"); b.disabled = true;
     A.signup({ username: u, password: p })
-      .then(function () { goApp("home"); }).catch(fail).then(function () { b.disabled = false; });
+      .then(function () { return A.me(); })
+      .then(function (user) {
+        if (!user || !user.username) throw new Error("Account was created, but the session cookie could not be verified. Check the backend session configuration.");
+        goApp("home");
+      })
+      .catch(fail)
+      .then(function () { b.disabled = false; });
   };
   $("fLogin").onsubmit = function (e) {
     e.preventDefault();
@@ -107,7 +113,13 @@ a{color:#d6338a;font-weight:700;text-decoration:none}a:hover{text-decoration:und
     if (!C.DEMO && (!u || !p)) { say("Enter your username and password."); return; }
     say(""); var b = $("btnLogin"); b.disabled = true;
     A.login({ username: u, password: p, code: $("lc").value.trim() })
-      .then(function () { goApp("home"); }).catch(fail).then(function () { b.disabled = false; });
+      .then(function () { return A.me(); })
+      .then(function (user) {
+        if (!user || !user.username) throw new Error("Login was accepted, but the session cookie could not be verified. Check the backend session configuration.");
+        goApp("home");
+      })
+      .catch(fail)
+      .then(function () { b.disabled = false; });
   };
 
   var q = new URLSearchParams(location.search);
