@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Roblox.AbuseDetection.Report;
-using Roblox.Libraries.Captcha;
 using Roblox.Dto.Users;
 using Roblox.Logging;
 using Roblox.Metrics;
@@ -72,9 +71,6 @@ public sealed class KandiSessionController : ControllerBase
             return BadRequest(new { message = "Enter your username." });
         if (string.IsNullOrEmpty(request.password) || request.password.Length < 3)
             return BadRequest(new { message = "Enter a valid password." });
-        if (string.IsNullOrWhiteSpace(request.captchaToken))
-            return BadRequest(new { message = "Complete the security check and try again." });
-
         var rawIp = GetRequesterIpRaw(HttpContext);
         var hashedIp = ControllerBase.GetIP(rawIp);
         long userId = 0;
@@ -99,12 +95,6 @@ public sealed class KandiSessionController : ControllerBase
         {
             UserMetrics.ReportLoginFloodCheckReached(attempts.Length);
             return StatusCode(429, new { message = "Too many attempts. Try again in 15 minutes." });
-        }
-
-        if (!await HCaptcha.IsValid(rawIp, request.captchaToken))
-        {
-            UserMetrics.ReportCaptchaFailure(UserMetrics.CaptchaFailureType.Login);
-            return BadRequest(new { message = "The security check could not be verified. Try again." });
         }
 
         var timer = Stopwatch.StartNew();
@@ -170,11 +160,6 @@ public sealed class KandiSessionController : ControllerBase
         var hashedIp = GetIP(rawIp);
         if (!await services.cooldown.TryCooldownCheck("signup:step1:" + hashedIp, TimeSpan.FromSeconds(5)))
             return StatusCode(429, new { message = "Too many attempts. Try again in a few seconds." });
-
-        if (!await HCaptcha.IsValid(rawIp, request.captchaToken))
-        {
-            return BadRequest(new { message = "The security check could not be verified. Try again." });
-        }
 
         if (!await services.users.IsUsernameValid(request.username))
             return BadRequest(new { message = "Username is not valid." });
