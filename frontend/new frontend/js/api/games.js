@@ -5,12 +5,12 @@
     badges: E("GET", { p: "/badges/v1/universes/{id}/badges" }),
     favorite: E("POST"),
     favorites: E("GET"),
-    get: E("GET", { p: "/games/v1/games", adapt: function (r) { return r && r.data ? r.data[0] || r : r; } }),
+    get: E("GET", { p: "/games/v1/games?universeIds={id}" }),
     join: E("POST"),
     recommendations: E("GET", { p: "/games/v1/games/recommendations/game/{id}" }),
-    search: E("GET", { p: "/games/v1/games/list" }),
+    search: E("GET", { p: "/games/v1/games/list", query: function (o) { var q=o.query||{}; return { keyword:q.q||q.keyword, sortToken:q.sort||q.sortToken, maxRows:q.limit||q.maxRows||24 }; } }),
     servers: E("GET"),
-    thumbnails: E("GET", { p: "/thumbnails/v1/games/icons" }),
+    thumbnails: E("GET", { p: "/thumbnails/v1/games/icons", query: function (o) { return { universeIds:(o.params||{}).id, returnPolicy:"PlaceHolder", size:"512x512", format:"Png", isCircular:false }; } }),
     vote: E("PATCH", { p: "/games/v1/games/{id}/user-votes" })
   });
 })();
