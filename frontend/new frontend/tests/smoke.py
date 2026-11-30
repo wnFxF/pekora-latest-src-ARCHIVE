@@ -91,7 +91,7 @@ try:
         # login page, clean paths, redirects
         ctx = b.new_context(viewport={"width": 390, "height": 844}); pg = ctx.new_page(); errs = []; watch(pg, errs)
         pg.goto(base + "/"); pg.wait_for_timeout(200)
-        ok("/ shows Sign Up with Discord verify, no application tab", "SIGN UP NOW" in pg.inner_text("body") and "Application" not in pg.inner_text("body"))
+        ok("/ shows open Sign Up without CAPTCHA or Discord verification", "SIGN UP NOW" in pg.inner_text("body") and "Application" not in pg.inner_text("body") and pg.locator("#captcha").count() == 0 and "hcaptcha" not in pg.content().lower())
         pg.goto(base + "/login"); pg.wait_for_timeout(200)
         ok("/login shows Log In", "LOG IN" in pg.inner_text("body").upper() and pg.locator("#fLogin").is_visible())
         pg.fill("#lu", "tester"); pg.fill("#lp", "secret1"); pg.click("#btnLogin"); pg.wait_for_timeout(500)
