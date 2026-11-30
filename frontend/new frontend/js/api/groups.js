@@ -1,32 +1,28 @@
-// API "groups" - STATUS: NÃO CONECTADA. Preencha p (caminho), svc (serviço), m (método) e adapt depois de ler o controller do backend.
-// E(método) cria { m, p: "", svc: "default", auth: true, csrf: true, adapt: null }.
-//  - p: caminho, com {id}/{rowId}/... vindos de params. Vazio = a UI mostra "Not connected yet" (nunca falha em silêncio).
-//  - adapt(resposta, opções): converte a resposta do backend para o formato que a UI espera (ver BACKEND_INTEGRATION.md).
-//  - o método (m) abaixo é um palpite inicial: confirme no backend.
+// Project Kandi group APIs mapped to Roblox.Website Controllers/v1/Groups.
 (function () {
   var E = KandiAPI.E;
   KandiAPI.define("groups", {
-  mine: E("GET"),
-  auditLog: E("GET"),
-  changeOwner: E("POST"),
-  create: E("POST"),
-  createRole: E("POST"),
-  deleteRole: E("DELETE"),
-  editRole: E("PATCH"),
-  games: E("GET"),
-  get: E("GET"),
-  join: E("POST"),
-  leave: E("POST"),
-  members: E("GET"),
-  payout: E("POST"),
-  postWall: E("POST"),
-  removeMember: E("DELETE"),
-  roles: E("GET"),
-  search: E("GET"),
-  setMemberRole: E("PATCH"),
-  setPrimary: E("POST"),
-  updateIcon: E("POST"),
-  updateSettings: E("POST"),
-  wall: E("GET")
+    mine: E("GET", { p: "/groups/v1/users/{id}/groups/roles" }),
+    auditLog: E("GET", { p: "/groups/v1/groups/{id}/audit-log" }),
+    changeOwner: E("POST", { p: "/groups/v1/groups/{id}/change-owner" }),
+    create: E("POST", { p: "/groups/v1/groups/create" }),
+    createRole: E("POST", { p: "/groups/v1/groups/{id}/rolesets/create" }),
+    deleteRole: E("DELETE", { p: "/groups/v1/groups/{id}/rolesets/{roleSetId}" }),
+    editRole: E("PATCH", { p: "/groups/v1/groups/{id}/rolesets/{roleSetId}" }),
+    games: E("GET"),
+    get: E("GET", { p: "/groups/v1/groups/{id}" }),
+    join: E("POST", { p: "/groups/v1/groups/{id}/users" }),
+    leave: E("DELETE"),
+    members: E("GET", { p: "/groups/v1/groups/{id}/users" }),
+    payout: E("POST", { p: "/groups/v1/groups/{id}/payouts" }),
+    postWall: E("POST", { p: "/groups/v1/groups/{id}/wall/posts" }),
+    removeMember: E("DELETE", { p: "/groups/v1/groups/{id}/users/{userId}" }),
+    roles: E("GET", { p: "/groups/v1/groups/{id}/roles" }),
+    search: E("GET", { p: "/groups/v1/groups/search" }),
+    setMemberRole: E("PATCH", { p: "/groups/v1/groups/{id}/users/{userId}" }),
+    setPrimary: E("POST", { p: "/groups/v1/user/groups/primary" }),
+    updateIcon: E("PATCH", { p: "/groups/v1/groups/icon" }),
+    updateSettings: E("PATCH", { p: "/groups/v1/groups/{id}/settings" }),
+    wall: E("GET")
   });
 })();
