@@ -195,7 +195,7 @@ public sealed class KandiSessionController : ControllerBase
         });
         Response.Cookies.Append(SessionMiddleware.CookieName, sessionCookie, new CookieOptions
         {
-            Secure = true,
+            Secure = Request.IsHttps,
             HttpOnly = true,
             Expires = DateTimeOffset.UtcNow.AddDays(364),
             IsEssential = true,
