@@ -20,13 +20,16 @@ public class SignService : ServiceBase
     {
         try
         {
-            byte[] privateKeyBlob = Convert.FromBase64String(System.IO.File.ReadAllText(@"Keys\PrivateKeyBlob.txt"));
+            var keysDirectory = Path.Combine(Directory.GetCurrentDirectory(), "Keys");
+            byte[] privateKeyBlob = Convert.FromBase64String(
+                System.IO.File.ReadAllText(Path.Combine(keysDirectory, "PrivateKeyBlob.txt")));
 
             _shaCsp = SHA1.Create();
             _rsaCsp = new RSACryptoServiceProvider();
 
             _rsaCsp.ImportCspBlob(privateKeyBlob);
-            rsa2048.ImportFromPem(System.IO.File.ReadAllText(@"Keys\PrivateKey2048.pem"));
+            rsa2048.ImportFromPem(System.IO.File.ReadAllText(
+                Path.Combine(keysDirectory, "PrivateKey2048.pem")));
         }
         catch (Exception ex)
         {
