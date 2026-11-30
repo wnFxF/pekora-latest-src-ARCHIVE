@@ -153,9 +153,6 @@ public sealed class KandiSessionController : ControllerBase
         FeatureFlags.FeatureCheck(FeatureFlag.SignupEnabled);
         if (string.IsNullOrWhiteSpace(request.username))
             return BadRequest(new { message = "Enter a username." });
-        if (string.IsNullOrWhiteSpace(request.captchaToken))
-            return BadRequest(new { message = "Complete the security check and try again." });
-
         var rawIp = GetRequesterIpRaw(HttpContext);
         var hashedIp = GetIP(rawIp);
         if (!await services.cooldown.TryCooldownCheck("signup:step1:" + hashedIp, TimeSpan.FromSeconds(5)))
