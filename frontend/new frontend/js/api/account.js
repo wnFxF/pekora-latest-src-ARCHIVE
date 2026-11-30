@@ -1,24 +1,20 @@
-// API "account" - STATUS: NÃO CONECTADA. Preencha p (caminho), svc (serviço), m (método) e adapt depois de ler o controller do backend.
-// E(método) cria { m, p: "", svc: "default", auth: true, csrf: true, adapt: null }.
-//  - p: caminho, com {id}/{rowId}/... vindos de params. Vazio = a UI mostra "Not connected yet" (nunca falha em silêncio).
-//  - adapt(resposta, opções): converte a resposta do backend para o formato que a UI espera (ver BACKEND_INTEGRATION.md).
-//  - o método (m) abaixo é um palpite inicial: confirme no backend.
+// Project Kandi account APIs mapped to existing account information and settings controllers.
 (function () {
   var E = KandiAPI.E;
   KandiAPI.define("account", {
-  changeEmail: E("POST"),
-  changePassword: E("POST"),
-  changeUsername: E("POST"),
-  delete: E("POST"),
-  get: E("GET"),
-  getPrivacy: E("GET"),
-  getSocial: E("GET"),
-  logoutOthers: E("POST"),
-  logoutSession: E("POST"),
-  sessions: E("GET"),
-  updatePersonal: E("POST"),
-  updatePrivacy: E("POST"),
-  updateSocial: E("POST"),
-  year: E("GET")
+    changeEmail: E("POST"),
+    changePassword: E("POST"),
+    changeUsername: E("POST"),
+    delete: E("POST"),
+    get: E("GET", { p: "/accountinformation/v1/description" }),
+    getPrivacy: E("GET", { p: "/accountsettings/v1/inventory-privacy" }),
+    getSocial: E("GET", { p: "/accountinformation/v1/promotion-channels" }),
+    logoutOthers: E("POST"),
+    logoutSession: E("POST"),
+    sessions: E("GET"),
+    updatePersonal: E("POST", { p: "/accountinformation/v1/description" }),
+    updatePrivacy: E("POST", { p: "/accountsettings/v1/inventory-privacy" }),
+    updateSocial: E("POST", { p: "/accountinformation/v1/promotion-channels" }),
+    year: E("GET")
   });
 })();
