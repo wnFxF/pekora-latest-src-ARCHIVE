@@ -6,7 +6,7 @@
     changePassword: E("POST"),
     changeUsername: E("POST"),
     delete: E("POST"),
-    get: E("GET", { p: "/accountinformation/v1/description" }),
+    get: E("GET", { p: "/users/v1/users/authenticated" }),
     getPrivacy: E("GET", { p: "/accountsettings/v1/inventory-privacy" }),
     getSocial: E("GET", { p: "/accountinformation/v1/promotion-channels" }),
     logoutOthers: E("POST"),
