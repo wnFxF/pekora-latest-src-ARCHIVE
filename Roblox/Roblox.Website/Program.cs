@@ -269,10 +269,6 @@ if (!string.IsNullOrWhiteSpace(kandiFrontendPath) && Directory.Exists(kandiFront
                 context.Response.Headers.CacheControl = "no-store, no-cache, must-revalidate";
                 context.Request.Path = "/login.html";
             }
-            else if (path == "/app/terms" || path == "/app/privacy")
-            {
-                context.Request.Path = path == "/app/terms" ? "/terms.html" : "/privacy.html";
-            }
             else if (path == "/app" || path.StartsWithSegments("/app") || path == "/home" || path.StartsWithSegments("/home"))
                 context.Request.Path = "/app.html";
             else if (path == "/creator" || path.StartsWithSegments("/creator"))
