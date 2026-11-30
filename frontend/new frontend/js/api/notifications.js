@@ -1,11 +1,7 @@
-// API "notifications" - STATUS: NÃO CONECTADA. Preencha p (caminho), svc (serviço), m (método) e adapt depois de ler o controller do backend.
-// E(método) cria { m, p: "", svc: "default", auth: true, csrf: true, adapt: null }.
-//  - p: caminho, com {id}/{rowId}/... vindos de params. Vazio = a UI mostra "Not connected yet" (nunca falha em silêncio).
-//  - adapt(resposta, opções): converte a resposta do backend para o formato que a UI espera (ver BACKEND_INTEGRATION.md).
-//  - o método (m) abaixo é um palpite inicial: confirme no backend.
+// Project Kandi notifications APIs mapped to Roblox.Website Controllers/v2/Notifications.
 (function () {
   var E = KandiAPI.E;
   KandiAPI.define("notifications", {
-  list: E("GET")
+    list: E("GET", { p: "/notifications/v2/stream-notifications/get-recent" })
   });
 })();
