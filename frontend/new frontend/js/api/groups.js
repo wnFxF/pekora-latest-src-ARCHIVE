@@ -18,7 +18,7 @@
     postWall: E("POST", { p: "/groups/v1/groups/{id}/wall/posts" }),
     removeMember: E("DELETE", { p: "/groups/v1/groups/{id}/users/{userId}" }),
     roles: E("GET", { p: "/groups/v1/groups/{id}/roles" }),
-    search: E("GET", { p: "/groups/v1/groups/search" }),
+    search: E("GET", { p: "/groups/v1/groups/search", query: function (o) { var q=o.query||{}; return { keyword:q.q||q.keyword, cursor:q.cursor, limit:q.limit||24 }; } }),
     setMemberRole: E("PATCH", { p: "/groups/v1/groups/{id}/users/{userId}" }),
     setPrimary: E("POST", { p: "/groups/v1/user/groups/primary" }),
     updateIcon: E("PATCH", { p: "/groups/v1/groups/icon" }),
