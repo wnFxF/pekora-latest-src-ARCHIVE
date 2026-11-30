@@ -91,7 +91,7 @@ try:
         # login page, clean paths, redirects
         ctx = b.new_context(viewport={"width": 390, "height": 844}); pg = ctx.new_page(); errs = []; watch(pg, errs)
         pg.goto(base + "/"); pg.wait_for_timeout(200)
-        ok("/ shows open Sign Up without CAPTCHA or Discord verification", "SIGN UP NOW" in pg.inner_text("body") and "Application" not in pg.inner_text("body") and pg.locator("#captcha").count() == 0 and "hcaptcha" not in pg.content().lower())
+        ok("/ shows open Sign Up without CAPTCHA widget", "SIGN UP NOW" in pg.inner_text("body") and "Application" not in pg.inner_text("body") and pg.locator("#captcha").count() == 0 and "hcaptcha" not in pg.content().lower())
         pg.goto(base + "/login"); pg.wait_for_timeout(200)
         ok("/login shows Log In", "LOG IN" in pg.inner_text("body").upper() and pg.locator("#fLogin").is_visible())
         pg.fill("#lu", "tester"); pg.fill("#lp", "secret1"); pg.click("#btnLogin"); pg.wait_for_timeout(500)
@@ -164,7 +164,7 @@ try:
         ok("server data with javascript: URLs/HTML does not execute", pg.evaluate("window.__xss") is None and "javascript:" not in html, html[:160])
         c.close()
         # senha nunca vai para o storage (login real)
-        c, pg = live_page(); pg.route("**/discordverify", lambda r: r.fulfill(status=200, content_type="text/html", body="<html>discord stub</html>"))
+        c, pg = live_page()
         pg.goto(base + "/login"); pg.wait_for_timeout(300); pg.fill("#lu", "tester"); pg.fill("#lp", "TopSecret!"); pg.click("#btnLogin"); pg.wait_for_timeout(600)
         stored = pg.evaluate("JSON.stringify(sessionStorage) + JSON.stringify(localStorage)")
         ok("login password is not stored in the browser (live mode)", "TopSecret" not in stored, stored)
