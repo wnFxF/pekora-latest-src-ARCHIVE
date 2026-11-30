@@ -5,7 +5,7 @@
     mine: E("GET", { p: "/groups/v1/users/{id}/groups/roles" }),
     auditLog: E("GET", { p: "/groups/v1/groups/{id}/audit-log" }),
     changeOwner: E("POST", { p: "/groups/v1/groups/{id}/change-owner" }),
-    create: E("POST", { p: "/groups/v1/groups/create" }),
+    create: E("POST", { p: "/groups/v1/groups/create", body: function (o) { var fd=new FormData(); Object.keys(o.body||{}).forEach(function(k){ if(o.body[k]!=null) fd.append(k,o.body[k]); }); return fd; } }),
     createRole: E("POST", { p: "/groups/v1/groups/{id}/rolesets/create" }),
     deleteRole: E("DELETE", { p: "/groups/v1/groups/{id}/rolesets/{roleSetId}" }),
     editRole: E("PATCH", { p: "/groups/v1/groups/{id}/rolesets/{roleSetId}" }),
