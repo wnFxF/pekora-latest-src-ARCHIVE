@@ -4,7 +4,7 @@
   KandiAPI.define("messages", {
     archive: E("POST", { p: "/privatemessages/v1/messages/archive" }),
     get: E("GET", { p: "/privatemessages/v1/messages/{id}" }),
-    list: E("GET", { p: "/privatemessages/v1/messages" }),
+    list: E("GET", { p: "/privatemessages/v1/messages", query: function (o) { var q=o.query||{}; return { messageTab:q.box||q.messageTab||"inbox", pageSize:q.limit||20, pageNumber:q.page||1 }; } }),
     markUnread: E("POST", { p: "/privatemessages/v1/messages/mark-unread" }),
     send: E("POST", { p: "/privatemessages/v1/messages/send" }),
     unarchive: E("POST", { p: "/privatemessages/v1/messages/unarchive" }),
