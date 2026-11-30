@@ -1,16 +1,12 @@
-// API "trades" - STATUS: NÃO CONECTADA. Preencha p (caminho), svc (serviço), m (método) e adapt depois de ler o controller do backend.
-// E(método) cria { m, p: "", svc: "default", auth: true, csrf: true, adapt: null }.
-//  - p: caminho, com {id}/{rowId}/... vindos de params. Vazio = a UI mostra "Not connected yet" (nunca falha em silêncio).
-//  - adapt(resposta, opções): converte a resposta do backend para o formato que a UI espera (ver BACKEND_INTEGRATION.md).
-//  - o método (m) abaixo é um palpite inicial: confirme no backend.
+// Project Kandi trade APIs mapped to Roblox.Website Controllers/v1/Trades.
 (function () {
   var E = KandiAPI.E;
   KandiAPI.define("trades", {
-  accept: E("POST"),
-  counter: E("POST"),
-  create: E("POST"),
-  decline: E("POST"),
-  get: E("GET"),
-  list: E("GET")
+    accept: E("POST", { p: "/trades/v1/trades/{id}/accept" }),
+    counter: E("POST", { p: "/trades/v1/trades/{id}/counter" }),
+    create: E("POST", { p: "/trades/v1/trades/send" }),
+    decline: E("POST", { p: "/trades/v1/trades/{id}/decline" }),
+    get: E("GET", { p: "/trades/v1/trades/{id}" }),
+    list: E("GET", { p: "/trades/v1/trades/{tradeType}" })
   });
 })();
