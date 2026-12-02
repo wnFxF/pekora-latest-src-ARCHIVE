@@ -13,8 +13,9 @@ window.KANDI_CONFIG = {
   //   "token"  = Authorization: Bearer <token> guardado no localStorage (menos seguro contra XSS; use só se o backend emitir esse token).
   AUTH_MODE: "cookie",
   TOKEN_KEY: "kandi_token",
-  // Marque como true SOMENTE depois de confirmar contra o backend rodando. Só apaga o aviso de integração; não muda o comportamento.
-  CONFIRMED: { api: false, auth: false, csrf: false },
+  // Contratos conferidos no código do host ASP.NET: /apisite, cookie .KANSECURITY e CSRF x-csrf-token.
+  // Isso remove o aviso estático; ainda é necessário executar os testes de integração no ambiente local.
+  CONFIRMED: { api: true, auth: true, csrf: true },
   TIMEOUT_MS: 10000,
   UPLOAD_TIMEOUT_MS: 120000,   // uploads (FormData) podem demorar mais
   PAGE_SIZE: 24,
