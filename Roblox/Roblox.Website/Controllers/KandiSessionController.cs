@@ -30,6 +30,30 @@ public sealed class KandiCredentialsRequest
 [Route("/apisite/kandi/session")]
 public sealed class KandiSessionController : ControllerBase
 {
+    [HttpGet("csrf")]
+    public IActionResult GetCsrfToken()
+    {
+        // Issue a same-origin CSRF cookie/token before login or signup POSTs.
+        var bytes = System.Security.Cryptography.RandomNumberGenerator.GetBytes(16);
+        var token = Convert.ToBase64String(bytes);
+        var jwt = CsrfMiddleware.CreateJwt(new CsrfJwtEntry
+        {
+            csrf = token,
+            createdAt = DateTime.UtcNow,
+        });
+        Response.Cookies.Append(CsrfMiddleware.CookieName, jwt, new CookieOptions
+        {
+            HttpOnly = true,
+            IsEssential = true,
+            Path = "/",
+            SameSite = SameSiteMode.Lax,
+            MaxAge = TimeSpan.FromMinutes(4),
+            Secure = Request.IsHttps,
+        });
+        Response.Headers["x-csrf-token"] = token;
+        return NoContent();
+    }
+
     [HttpGet("me")]
     public IActionResult GetCurrentUser()
     {
