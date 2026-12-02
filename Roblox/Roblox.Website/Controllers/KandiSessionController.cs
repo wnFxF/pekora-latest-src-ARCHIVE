@@ -9,7 +9,6 @@ using Roblox.Models.Assets;
 using Roblox.Models.Sessions;
 using Roblox.Models.Users;
 using Roblox.Services;
-using Roblox.Services.App.FeatureFlags;
 using Roblox.Services.Exceptions;
 using Roblox.Website.Middleware;
 
@@ -33,7 +32,11 @@ public sealed class KandiSessionController : ControllerBase
     [HttpGet("me")]
     public IActionResult GetCurrentUser()
     {
-        var session = safeUserSession;
+        // An anonymous request is a normal 401 response, not an exception from safeUserSession.
+        var session = userSession;
+        if (session == null)
+            return Unauthorized(new { message = "You are not signed in." });
+
         return Ok(new
         {
             user = new
@@ -47,7 +50,10 @@ public sealed class KandiSessionController : ControllerBase
     [HttpPost("logout")]
     public async Task<IActionResult> Logout()
     {
-        var session = safeUserSession;
+        var session = userSession;
+        if (session == null)
+            return Unauthorized(new { message = "You are not signed in." });
+
         await services.users.DeleteSession(session.sessionId);
         using var sessionCache = Roblox.Services.ServiceProvider.GetOrCreate<UserSessionsCache>();
         sessionCache.Remove(session.sessionId);
@@ -58,8 +64,6 @@ public sealed class KandiSessionController : ControllerBase
     [HttpPost("login")]
     public async Task<IActionResult> Login([Required, FromBody] KandiCredentialsRequest request)
     {
-        FeatureFlags.FeatureCheck(FeatureFlag.LoginEnabled);
-
         if (string.IsNullOrWhiteSpace(request.username))
             return BadRequest(new { message = "Enter your username." });
         if (string.IsNullOrEmpty(request.password) || request.password.Length < 3)
@@ -143,7 +147,6 @@ public sealed class KandiSessionController : ControllerBase
         if (!SessionMiddleware.AllowOpenSignup)
             return StatusCode(403, new { message = "Open Kandi registration is disabled by server configuration." });
 
-        FeatureFlags.FeatureCheck(FeatureFlag.SignupEnabled);
         if (string.IsNullOrWhiteSpace(request.username))
             return BadRequest(new { message = "Enter a username." });
         var rawIp = GetRequesterIpRaw(HttpContext);
