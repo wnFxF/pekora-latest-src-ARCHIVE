@@ -26,5 +26,7 @@ if [ ! -x node_modules/.bin/knex ]; then
     npm ci
 fi
 
+mkdir -p public/images
+
 echo "Applying pending Kandi database migrations..."
 npx --no-install knex migrate:latest --knexfile knexfile.js
