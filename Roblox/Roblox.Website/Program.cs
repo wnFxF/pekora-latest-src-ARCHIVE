@@ -226,6 +226,10 @@ app.UseSwaggerUI();
 var configuredKandiFrontendPath = configuration["KandiFrontend:Path"];
 var kandiFrontendCandidates = new[]
 {
+    // Prefer the canonical hyphenated path; keep the existing spaced path as a backwards-compatible fallback.
+    Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "frontend", "new-frontend")),
+    Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "frontend", "new-frontend")),
+    Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "frontend", "new-frontend")),
     Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "frontend", "new frontend")),
     Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "frontend", "new frontend")),
     Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "frontend", "new frontend")),
@@ -287,7 +291,7 @@ if (!string.IsNullOrWhiteSpace(kandiFrontendPath) && Directory.Exists(kandiFront
 }
 else
 {
-    app.Logger.LogWarning("Kandi frontend directory was not found. Set KandiFrontend:Path to the 'frontend/new frontend' directory.");
+    app.Logger.LogWarning("Kandi frontend directory was not found. Set KandiFrontend:Path to frontend/new-frontend (or the legacy frontend/new frontend directory).");
 }
 
 app.UseMiddleware<FrontendProxyMiddleware>();
