@@ -3,9 +3,9 @@
 
 Uso:  python server.py [porta] [--host 0.0.0.0]
 Abra: http://localhost:8000
-Servidor ESTÁTICO + URLs limpas: / e /signup e /login -> login.html, /app/* -> app.html, /creator/* -> creator.html, /admin -> admin/index.html.
-Opcional: --mock-api liga uma API de teste local em /api/* (respostas vazias, sem login real, sem Discord).
-Ela NÃO é o PekoraSource: use com DEMO:false e USE_STUB:true em js/config.js. Sem --mock-api, /api/* e /discordverify respondem 404.
+Servidor estático + URLs limpas. As rotas /apisite/* são encaminhadas ao backend ASP.NET real.
+Backend padrão: http://127.0.0.1:5000; altere com KANDI_BACKEND_URL se necessário.
+Opcional: --mock-api liga uma API de teste local em /api/* (não autentica nem cria contas reais).
 """
 import json, os, sys
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
