@@ -196,8 +196,9 @@
   }
   window.KandiAPI = {
     ApiError: ApiError, E: E, define: define, call: call, defs: DEFS, adapters: adapters, contracts: CONTRACTS, mode: mode, configIssues: configIssues,
-    login: function (b) { return call("auth.login", { body: b }).then(session); },
-    signup: function (b) { return call("auth.signup", { body: b }).then(session); },
+    // Always acquire a fresh same-origin CSRF cookie/header before credential POSTs.
+    login: function (b) { return call("auth.csrf").then(function () { return call("auth.login", { body: b }); }).then(session); },
+    signup: function (b) { return call("auth.csrf").then(function () { return call("auth.signup", { body: b }); }).then(session); },
     // O logout só limpa o token local depois de o servidor confirmar; se falhar, o erro chega à interface (a sessão pode continuar ativa no servidor).
     logout: function () { return call("auth.logout").then(function () { save(C.TOKEN_KEY, null); }); },
     // Só considera o usuário autenticado se o backend devolver um usuário. Falha de rede/5xx NÃO é "deslogado": o erro é repassado.
