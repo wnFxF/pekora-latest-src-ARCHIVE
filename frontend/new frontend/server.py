@@ -10,6 +10,10 @@ Ela NÃO é o PekoraSource: use com DEMO:false e USE_STUB:true em js/config.js. 
 import json, os, sys
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from urllib.parse import urlparse
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError
+
+BACKEND = os.environ.get("KANDI_BACKEND_URL", "http://127.0.0.1:5000").rstrip("/")
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 APP_PAGES = {"catalog", "download", "avatar", "groups", "games", "profile", "inventory", "trade", "my-money", "my-tix"}
@@ -76,8 +80,48 @@ class Handler(SimpleHTTPRequestHandler):
         self.path = "/" + file
         return super().do_GET()
 
+    def proxy_backend(self):
+        """Forward same-origin /apisite requests to the real ASP.NET backend."""
+        parsed = urlparse(self.path)
+        target = BACKEND + parsed.path + (("?" + parsed.query) if parsed.query else "")
+        length = int(self.headers.get("Content-Length") or 0)
+        body = self.rfile.read(length) if length else None
+        forward_headers = {}
+        for name in ("Accept", "Content-Type", "Cookie", "Authorization", "X-CSRF-Token", "User-Agent", "Accept-Language"):
+            value = self.headers.get(name)
+            if value:
+                forward_headers[name] = value
+        request = Request(target, data=body, headers=forward_headers, method=self.command)
+        try:
+            response = urlopen(request, timeout=45)
+        except HTTPError as error:
+            response = error
+        except Exception as error:
+            return self.send_json(502, {
+                "message": "Could not reach the Kandi ASP.NET backend.",
+                "backend": BACKEND,
+                "detail": str(error)
+            })
+        with response:
+            payload = response.read()
+            self.send_response(response.status)
+            source_headers = response.headers
+            for name in ("Content-Type", "Cache-Control", "Expires", "Last-Modified", "ETag",
+                         "Location", "X-CSRF-Token", "WWW-Authenticate", "Content-Disposition"):
+                value = source_headers.get(name)
+                if value:
+                    self.send_header(name, value)
+            for value in (source_headers.get_all("Set-Cookie") or []):
+                self.send_header("Set-Cookie", value)
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            if self.command != "HEAD" and payload:
+                self.wfile.write(payload)
+
     def do_GET(self):
         p = urlparse(self.path).path
+        if p == "/apisite" or p.startswith("/apisite/"):
+            return self.proxy_backend()
         if p.startswith("/api/"):
             return self.api("GET")
         if p == "/discordverify" and MOCK:  # só com --mock-api: simula o retorno do Discord (NÃO é verificação real)
@@ -111,11 +155,32 @@ class Handler(SimpleHTTPRequestHandler):
         return super().do_GET()
 
     def do_POST(self):
-        if urlparse(self.path).path.startswith("/api/"):
+        p = urlparse(self.path).path
+        if p == "/apisite" or p.startswith("/apisite/"):
+            return self.proxy_backend()
+        if p.startswith("/api/"):
             return self.api("POST")
         self.send_json(404, {"message": "Not found"})
 
+    def do_PUT(self):
+        if urlparse(self.path).path.startswith("/apisite/"):
+            return self.proxy_backend()
+        self.send_json(404, {"message": "Not found"})
+
+    def do_PATCH(self):
+        if urlparse(self.path).path.startswith("/apisite/"):
+            return self.proxy_backend()
+        self.send_json(404, {"message": "Not found"})
+
+    def do_DELETE(self):
+        if urlparse(self.path).path.startswith("/apisite/"):
+            return self.proxy_backend()
+        self.send_json(404, {"message": "Not found"})
+
     def do_OPTIONS(self):
+        p = urlparse(self.path).path
+        if p == "/apisite" or p.startswith("/apisite/"):
+            return self.proxy_backend()
         self.send_json(204)
 
 
