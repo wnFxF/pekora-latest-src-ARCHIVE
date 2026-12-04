@@ -10,7 +10,7 @@ Opcional: --mock-api liga uma API de teste local em /api/* (não autentica nem c
 import json, os, sys
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from urllib.parse import urlparse
-from urllib.request import Request, urlopen
+from urllib.request import Request, urlopen, build_opener, HTTPRedirectHandler
 from urllib.error import HTTPError
 
 BACKEND = os.environ.get("KANDI_BACKEND_URL", "http://127.0.0.1:5000").rstrip("/")
@@ -93,8 +93,12 @@ class Handler(SimpleHTTPRequestHandler):
             if value:
                 headers[name] = value
         request = Request(target, data=body, headers=headers, method=self.command)
+        class NoRedirect(HTTPRedirectHandler):
+            def redirect_request(self, req, fp, code, msg, headers, newurl):
+                return None
         try:
-            response = urlopen(request, timeout=30)
+            # Preserve OAuth Location and Set-Cookie headers for the browser.
+            response = build_opener(NoRedirect).open(request, timeout=30)
         except HTTPError as error:
             response = error
         except Exception as error:
