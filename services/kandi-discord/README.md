@@ -44,16 +44,16 @@ cp services/kandi-discord/.env.example services/kandi-discord/.env
 Edit `services/kandi-discord/.env`. Run the web service in one terminal:
 
 ```sh
-cd /root/Project-x-Src
-. .venv-discord/bin/activate
-uvicorn web.app:app --app-dir services/kandi-discord --host 127.0.0.1 --port 8081 --no-access-log
+cd /root/Project-x-Src/services/kandi-discord
+. ../../.venv-discord/bin/activate
+uvicorn web.app:app --host 127.0.0.1 --port 8081 --no-access-log
 ```
 
 Run the bot in a second terminal:
 
 ```sh
-cd /root/Project-x-Src
-. .venv-discord/bin/activate
+cd /root/Project-x-Src/services/kandi-discord
+. ../../.venv-discord/bin/activate
 python -m bot.main
 ```
 
@@ -61,7 +61,7 @@ Both processes load the same package-local `.env`.
 
 ## Reverse proxy
 
-Forward HTTPS `/api/discord/` to `http://127.0.0.1:8081/api/discord/`. Keep `/internal/` private and unavailable from the public internet; the bot uses it over loopback.
+For the local Termux prototype, `frontend/new frontend/server.py` now forwards same-origin `/api/discord/*` requests to `127.0.0.1:8081`, preserving OAuth redirects and cookies. For production, forward HTTPS `/api/discord/` to `http://127.0.0.1:8081/api/discord/`. Keep `/internal/` private and unavailable from the public internet; the bot uses it over loopback.
 
 ## Security behavior
 
