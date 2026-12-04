@@ -157,13 +157,15 @@ async def link_account(uid, profile, in_guild):
                 )
                 if other:
                     return "discord_already_linked"
-                linked = await con.fetchrow(
-                    "SELECT user_id, discord_id FROM discord_links WHERE discord_id = $1 OR user_id = $2",
-                    profile["id"], uid
+                by_user = await con.fetchrow(
+                    "SELECT discord_id FROM discord_links WHERE user_id = $1 FOR UPDATE", uid
                 )
-                if linked and str(linked["user_id"]) != str(uid):
+                by_discord = await con.fetchrow(
+                    "SELECT user_id FROM discord_links WHERE discord_id = $1 FOR UPDATE", profile["id"]
+                )
+                if by_discord and str(by_discord["user_id"]) != str(uid):
                     return "discord_already_linked"
-                if linked and linked["discord_id"] != profile["id"]:
+                if by_user and by_user["discord_id"] != profile["id"]:
                     return "kandi_already_linked"
                 await con.execute("""
                     INSERT INTO discord_links
