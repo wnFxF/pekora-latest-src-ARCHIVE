@@ -336,7 +336,14 @@
     host.appendChild(box);
   }
 
-  var KINDS = { heading: function (b, c, h) { h.appendChild(el("h2", "sh2", esc(b.text))); }, sections: sectionsBlock, catgrid: catgridBlock, promo: promoBlock, settings: settingsBlock, rows: rowsBlock, theme: themeBlock, list: listBlock, form: formBlock, detail: detailBlock, static: staticBlock, chat: chatBlock, trade: trade,
+  function discordBlock(b, ctx, host) {
+    var box = el("div", "blk discord-link", '<h2>Discord</h2><p class="em">Link your Discord identity to this Kandi account. This does not replace your Kandi username and password.</p><button type="button" class="btn o" data-discord-link>Link Discord</button><p class="em" role="status" aria-live="polite" data-discord-status>Loading Discord status...</p>');
+    host.appendChild(box);
+    if (window.KandiDiscord) window.KandiDiscord.mount(box);
+    else box.querySelector("[data-discord-status]").textContent = "Discord linking interface could not be loaded.";
+  }
+
+  var KINDS = { heading: function (b, c, h) { h.appendChild(el("h2", "sh2", esc(b.text))); }, sections: sectionsBlock, catgrid: catgridBlock, promo: promoBlock, settings: settingsBlock, rows: rowsBlock, discord: discordBlock, theme: themeBlock, list: listBlock, form: formBlock, detail: detailBlock, static: staticBlock, chat: chatBlock, trade: trade,
     tabs: function (b, c, h) { tabsBlock(b.tabs, c, h); }, actions: function (b, c, h) { h.appendChild(actions(b, c, h, c.data)); } };
   function render(b, ctx, host) { var f = KINDS[b.kind]; if (f) f(b, ctx, host); else host.appendChild(alertBox("Unknown block: " + b.kind)); }
 
