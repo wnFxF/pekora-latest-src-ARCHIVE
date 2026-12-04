@@ -14,6 +14,7 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
 BACKEND = os.environ.get("KANDI_BACKEND_URL", "http://127.0.0.1:5000").rstrip("/")
+DISCORD_WEB = os.environ.get("KANDI_DISCORD_WEB_URL", "http://127.0.0.1:8081").rstrip("/")
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 APP_PAGES = {"catalog", "download", "avatar", "groups", "games", "profile", "inventory", "trade", "my-money", "my-tix"}
@@ -80,6 +81,38 @@ class Handler(SimpleHTTPRequestHandler):
         self.path = "/" + file
         return super().do_GET()
 
+    def proxy_discord(self):
+        """Forward same-origin Discord OAuth/status requests to the private FastAPI service."""
+        parsed = urlparse(self.path)
+        target = DISCORD_WEB + parsed.path + (("?" + parsed.query) if parsed.query else "")
+        length = int(self.headers.get("Content-Length") or 0)
+        body = self.rfile.read(length) if length else None
+        headers = {}
+        for name in ("Accept", "Content-Type", "Cookie", "User-Agent", "Accept-Language"):
+            value = self.headers.get(name)
+            if value:
+                headers[name] = value
+        request = Request(target, data=body, headers=headers, method=self.command)
+        try:
+            response = urlopen(request, timeout=30)
+        except HTTPError as error:
+            response = error
+        except Exception as error:
+            return self.send_json(502, {"message": "Could not reach the Kandi Discord service.", "detail": str(error)})
+        with response:
+            payload = response.read()
+            self.send_response(response.status)
+            for name in ("Content-Type", "Cache-Control", "Location", "WWW-Authenticate"):
+                value = response.headers.get(name)
+                if value:
+                    self.send_header(name, value)
+            for value in (response.headers.get_all("Set-Cookie") or []):
+                self.send_header("Set-Cookie", value)
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            if self.command != "HEAD" and payload:
+                self.wfile.write(payload)
+
     def proxy_backend(self):
         """Forward same-origin /apisite requests to the real ASP.NET backend."""
         parsed = urlparse(self.path)
@@ -122,6 +155,8 @@ class Handler(SimpleHTTPRequestHandler):
         p = urlparse(self.path).path
         if p == "/apisite" or p.startswith("/apisite/"):
             return self.proxy_backend()
+        if p == "/api/discord" or p.startswith("/api/discord/"):
+            return self.proxy_discord()
         if p.startswith("/api/"):
             return self.api("GET")
         if p == "/discordverify" and MOCK:  # só com --mock-api: simula o retorno do Discord (NÃO é verificação real)
@@ -158,6 +193,8 @@ class Handler(SimpleHTTPRequestHandler):
         p = urlparse(self.path).path
         if p == "/apisite" or p.startswith("/apisite/"):
             return self.proxy_backend()
+        if p == "/api/discord" or p.startswith("/api/discord/"):
+            return self.proxy_discord()
         if p.startswith("/api/"):
             return self.api("POST")
         self.send_json(404, {"message": "Not found"})
@@ -181,6 +218,8 @@ class Handler(SimpleHTTPRequestHandler):
         p = urlparse(self.path).path
         if p == "/apisite" or p.startswith("/apisite/"):
             return self.proxy_backend()
+        if p == "/api/discord" or p.startswith("/api/discord/"):
+            return self.proxy_discord()
         self.send_json(204)
 
 
