@@ -11,6 +11,18 @@ using Roblox.Website.Hubs;
 using System.Reflection;
 using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Mvc.Formatters;
+static string EnsureDirectory(string? path)
+{
+    if (string.IsNullOrWhiteSpace(path))
+        throw new InvalidOperationException("A required directory path is missing from appsettings.json.");
+
+    var fullPath = Path.GetFullPath(path);
+    Directory.CreateDirectory(fullPath);
+    return Path.EndsInDirectorySeparator(fullPath)
+        ? fullPath
+        : fullPath + Path.DirectorySeparatorChar;
+}
+
 var domain = AppDomain.CurrentDomain;
 // Set a timeout interval of 5 seconds.
 domain.SetData("REGEX_DEFAULT_MATCH_TIMEOUT", TimeSpan.FromSeconds(5));
@@ -27,16 +39,16 @@ Roblox.Services.Cache.Configure(configuration.GetSection("Redis").Value!);
 
 // Config
 Roblox.Configuration.CdnBaseUrl = configuration.GetSection("CdnBaseUrl").Value!;
-Roblox.Configuration.AssetDirectory = configuration.GetSection("Directories:Asset").Value!;
-Roblox.Configuration.StorageDirectory = configuration.GetSection("Directories:Storage").Value!;
-Roblox.Configuration.ThumbnailsDirectory = configuration.GetSection("Directories:Thumbnails").Value!;
-Roblox.Configuration.GroupIconsDirectory = configuration.GetSection("Directories:GroupIcons").Value!;
-Roblox.Configuration.PublicDirectory = configuration.GetSection("Directories:Public").Value!;
-Roblox.Configuration.XmlTemplatesDirectory = configuration.GetSection("Directories:XmlTemplates").Value!;
-Roblox.Configuration.JsonDataDirectory = configuration.GetSection("Directories:JsonData").Value!;
-Roblox.Configuration.ScriptDirectory = configuration.GetSection("Directories:ScriptsData").Value!;
-Roblox.Configuration.AdminBundleDirectory = configuration.GetSection("Directories:AdminBundle").Value!;
-Roblox.Configuration.EconomyChatBundleDirectory = configuration.GetSection("Directories:EconomyChatBundle").Value!;
+Roblox.Configuration.AssetDirectory = EnsureDirectory(configuration.GetSection("Directories:Asset").Value);
+Roblox.Configuration.StorageDirectory = EnsureDirectory(configuration.GetSection("Directories:Storage").Value);
+Roblox.Configuration.ThumbnailsDirectory = EnsureDirectory(configuration.GetSection("Directories:Thumbnails").Value);
+Roblox.Configuration.GroupIconsDirectory = EnsureDirectory(configuration.GetSection("Directories:GroupIcons").Value);
+Roblox.Configuration.PublicDirectory = EnsureDirectory(configuration.GetSection("Directories:Public").Value);
+Roblox.Configuration.XmlTemplatesDirectory = EnsureDirectory(configuration.GetSection("Directories:XmlTemplates").Value);
+Roblox.Configuration.JsonDataDirectory = EnsureDirectory(configuration.GetSection("Directories:JsonData").Value);
+Roblox.Configuration.ScriptDirectory = EnsureDirectory(configuration.GetSection("Directories:ScriptsData").Value);
+Roblox.Configuration.AdminBundleDirectory = EnsureDirectory(configuration.GetSection("Directories:AdminBundle").Value);
+Roblox.Configuration.EconomyChatBundleDirectory = EnsureDirectory(configuration.GetSection("Directories:EconomyChatBundle").Value);
 Roblox.Configuration.BaseUrl = configuration.GetSection("BaseUrl").Value!;
 Roblox.Configuration.ShortBaseUrl = Roblox.Configuration.BaseUrl!.Replace("https://www.", "");
 Roblox.Configuration.HCaptchaPublicKey = configuration.GetSection("HCaptcha:Public").Value!;
@@ -57,7 +69,15 @@ Roblox.Configuration.ArbiterAuthorization = configuration.GetSection("ArbiterAut
 Roblox.Configuration.GameServerIp = configuration.GetSection("GameServerIp").Value!;
 Roblox.Configuration.UserAgentBypassSecret = configuration.GetSection("UserAgentBypassSecret").Value!;
 Roblox.Configuration.VerificationSecret = configuration.GetSection("VerificationSecret").Value!;
-Roblox.Configuration.LuaScriptsDirectory = configuration.GetSection("Directories:RCCLuaScripts").Value!;
+Roblox.Configuration.LuaScriptsDirectory = EnsureDirectory(configuration.GetSection("Directories:RCCLuaScripts").Value);
+
+// PhysicalFileProvider requires existing absolute directories, including empty prototype folders.
+EnsureDirectory(Path.Combine(Roblox.Configuration.PublicDirectory, "css", "roblox"));
+EnsureDirectory(Path.Combine(Roblox.Configuration.PublicDirectory, "js"));
+EnsureDirectory(Path.Combine(Roblox.Configuration.PublicDirectory, "UnsecuredContent"));
+EnsureDirectory(Path.Combine(Roblox.Configuration.PublicDirectory, "img"));
+EnsureDirectory(Roblox.Configuration.ThumbnailsDirectory);
+EnsureDirectory(Roblox.Configuration.GroupIconsDirectory);
 IConfiguration gameServerConfig = new ConfigurationBuilder().AddJsonFile("game-servers.json").Build();
 Roblox.Configuration.GameServerIpAddresses = gameServerConfig.GetSection("GameServers").Get<IEnumerable<GameServerConfigEntry>>()!;
 Roblox.Configuration.AssetValidationServiceUrl =
@@ -67,7 +87,7 @@ Roblox.Configuration.AssetValidationServiceAuthorization =
 GameServerService.Configure(string.Join(Guid.NewGuid().ToString(), new int [16].Select(_ => Guid.NewGuid().ToString()))); // More TODO: If we every load balance, this will break
 Roblox.Configuration.PackageShirtAssetId = long.Parse(configuration.GetSection("PackageShirtAssetId").Value!);
 Roblox.Configuration.PackagePantsAssetId = long.Parse(configuration.GetSection("PackagePantsAssetId").Value!);
-Roblox.Libraries.TwitterApi.TwitterApi.Configure(configuration.GetSection("Twitter:Bearer").Value!);
+// Twitter integration disabled for the prototype; startup no longer requires a Twitter bearer token.
 // Sign up asset ids
 var assetIdsStart = configuration.GetSection("SignupAssetIds").GetChildren().Select(assetIdStr => long.Parse(assetIdStr.Value!));
 Roblox.Configuration.SignupAssetIds = assetIdsStart;
@@ -201,6 +221,79 @@ Roblox.Website.Middleware.CsrfMiddleware.Configure(Guid.NewGuid().ToString() + G
 app.UseSwagger();
 app.UseSwaggerUI();
 
+// Serve the Kandi static frontend from this ASP.NET Core host (same origin as /apisite APIs).
+// KandiFrontend:Path may override the repository-relative auto-detection for deployments.
+var configuredKandiFrontendPath = configuration["KandiFrontend:Path"];
+var kandiFrontendCandidates = new[]
+{
+    // Prefer the canonical hyphenated path; keep the existing spaced path as a backwards-compatible fallback.
+    Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "frontend", "new-frontend")),
+    Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "frontend", "new-frontend")),
+    Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "frontend", "new-frontend")),
+    Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "frontend", "new frontend")),
+    Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "frontend", "new frontend")),
+    Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "frontend", "new frontend")),
+};
+var kandiFrontendPath = string.IsNullOrWhiteSpace(configuredKandiFrontendPath)
+    ? kandiFrontendCandidates.FirstOrDefault(Directory.Exists)
+    : Path.GetFullPath(configuredKandiFrontendPath);
+if (!string.IsNullOrWhiteSpace(kandiFrontendPath) && Directory.Exists(kandiFrontendPath))
+{
+    var kandiFrontendProvider = new PhysicalFileProvider(kandiFrontendPath);
+    app.Use(async (context, next) =>
+    {
+        var path = context.Request.Path;
+        var relativePath = path.Value?.TrimStart('/').Replace('/', Path.DirectorySeparatorChar) ?? "";
+        var candidateFile = Path.GetFullPath(Path.Combine(kandiFrontendPath, relativePath));
+        var rootPrefix = Path.GetFullPath(kandiFrontendPath) + Path.DirectorySeparatorChar;
+        var isExistingFrontendFile = candidateFile.StartsWith(rootPrefix, StringComparison.Ordinal) && File.Exists(candidateFile);
+
+        // Existing assets (including /admin/css and /admin/js) must be served as files, not rewritten to HTML.
+        if (!isExistingFrontendFile)
+        {
+            // Redirect legacy Pekora authentication URLs to the Kandi login/signup UI.
+            // A redirect (rather than an internal rewrite) keeps location.pathname correct for login.html.
+            if (path.StartsWithSegments("/auth"))
+            {
+                var destination = path.Value?.Contains("signup", StringComparison.OrdinalIgnoreCase) == true
+                    ? "/signup"
+                    : "/login";
+                context.Response.Redirect(destination + context.Request.QueryString);
+                return;
+            }
+
+            // Separate login and signup documents provide the correct default form without JavaScript.
+            if (path == "/login")
+            {
+                context.Response.Headers.CacheControl = "no-store, no-cache, must-revalidate";
+                context.Request.Path = "/login-page.html";
+            }
+            else if (path == "/" || path == "/signup")
+            {
+                context.Response.Headers.CacheControl = "no-store, no-cache, must-revalidate";
+                context.Request.Path = "/login.html";
+            }
+            else if (path == "/app" || path.StartsWithSegments("/app") || path == "/home" || path.StartsWithSegments("/home"))
+                context.Request.Path = "/app.html";
+            else if (path == "/creator" || path.StartsWithSegments("/creator"))
+                context.Request.Path = "/creator.html";
+            else if (path == "/admin" || path.StartsWithSegments("/admin"))
+                context.Request.Path = "/admin/index.html";
+        }
+
+        await next();
+    });
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = kandiFrontendProvider,
+        RequestPath = "",
+    });
+}
+else
+{
+    app.Logger.LogWarning("Kandi frontend directory was not found. Set KandiFrontend:Path to frontend/new-frontend (or the legacy frontend/new frontend directory).");
+}
+
 app.UseMiddleware<FrontendProxyMiddleware>();
 //app.UseMiddleware<RobloxLoggingMiddleware>();
 //app.UseRobloxLoggingMiddleware();
@@ -210,7 +303,7 @@ app.UseExceptionHandler("/error");
 //CommandHandler.Configure(configuration.GetSection("Render:BaseUrl").Value, configuration.GetSection("Render:Authorization").Value); // will be removed soon
 
 RenderingHandler.Configure();
-SessionMiddleware.Configure(configuration.GetSection("Jwt:Sessions").Value!);
+SessionMiddleware.Configure(configuration.GetSection("Jwt:Sessions").Value!, configuration.GetValue<bool>("KandiFrontend:AllowOpenSignup"));
 app.UseTimerMiddleware(); // Must always be last
 Roblox.Services.Signer.SignService.Setup();
 _ = Task.Run(async () =>

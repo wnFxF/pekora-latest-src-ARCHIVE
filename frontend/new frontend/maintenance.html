@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Be back soon - Project Kandi</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/favicon-192.png">
+<style>html,body{margin:0;height:100%;background:#241f68}</style>
+</head>
+<body>
+<!-- Página de manutenção avulsa (/maintenance). O servidor/proxy pode servir esta página com status 503 durante manutenção.
+     O mesmo visual cobre o site inteiro quando a "Technical Issues Screen" é ligada no admin (js/maintenance.js). -->
+<script src="/frontstate.js"></script>
+<script src="/js/maintenance.js"></script>
+<script>
+(function () {
+  var M = window.KandiMaintenance, FS = window.KANDI_FRONTSTATE || {};
+  M.mount(!!FS.maintenanceEndpoint);
+  if (FS.demoMode === false && FS.maintenanceEndpoint) setInterval(function () {
+    fetch(FS.maintenanceEndpoint, { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) { if (d && d.active === false) location.href = "/app"; }).catch(function () {});
+  }, 30000);
+})();
+</script>
+</body>
+</html>

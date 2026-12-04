@@ -23,6 +23,8 @@ public class ApplicationGuardMiddleware
 
     public static List<string> allowedUrls { get; } = new()
     {
+        "/apisite/kandi/session/login",
+        "/apisite/kandi/session/signup",
         "/auth/captcha",
         "/auth/discord",
         "/auth/submit",

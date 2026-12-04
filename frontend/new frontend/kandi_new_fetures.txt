@@ -1,0 +1,1 @@
+Este arquivo foi substituído por BACKEND_HANDOFF.md (guia atualizado para ligar o backend). Leia aquele.
