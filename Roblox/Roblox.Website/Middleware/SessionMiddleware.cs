@@ -131,16 +131,20 @@ public class SessionMiddleware
                             return;
                         }
                     }
-                    // Check if user filled out new app
-                    var appStatus = await users.IsUserApproved(userInfo.userId);
-                    if (!AllowOpenSignup && !appStatus && !userInfo.isAdmin && !userInfo.isModerator && !StaffFilter.IsOwner(userInfo.userId))
+                    // Open Kandi signup does not require an application or Discord approval.
+                    // Skip the approval lookup entirely so legacy application schema cannot block login.
+                    if (!AllowOpenSignup)
                     {
-                        if (!currentPath.StartsWith("/auth/"))
+                        var appStatus = await users.IsUserApproved(userInfo.userId);
+                        if (!appStatus && !userInfo.isAdmin && !userInfo.isModerator && !StaffFilter.IsOwner(userInfo.userId))
                         {
+                            if (!currentPath.StartsWith("/auth/"))
+                            {
                             authTimer.Stop();
                             ctx.Response.StatusCode = 302;
                             ctx.Response.Headers.Append("location", "/auth/application");
                             return;
+                            }
                         }
                     }
 
