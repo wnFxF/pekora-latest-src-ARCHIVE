@@ -57,6 +57,17 @@ cd /root/Project-x-Src/services/kandi-discord
 python -m bot.main
 ```
 
+## Start the local Kandi site
+
+Keep the existing ASP.NET backend running on port 5000. In another terminal, start the frontend:
+
+```sh
+cd "/root/Project-x-Src/frontend/new frontend"
+python3 server.py 8000 --host 0.0.0.0
+```
+
+Open only `http://localhost:8000` in the browser. The local frontend server forwards `/apisite/*` to ASP.NET and `/api/discord/*` to this FastAPI service, so the browser stays on one site URL.
+
 Both processes load the same package-local `.env`.
 
 ## Reverse proxy
